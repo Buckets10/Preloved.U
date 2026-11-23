@@ -16,6 +16,35 @@ class Route
     private static array $routes = [];
     private static bool $modeApi = false;
 
+    /** Middleware yang sedang aktif untuk route yang didaftarkan di dalam Route::middleware(...)->group(...). */
+    private static array $middlewareAktif = [];
+
+    /** Nama pendek middleware -> class (seperti alias di Laravel). */
+    private static array $aliasMiddleware = [
+        'auth.jwt' => \App\Http\Middleware\JwtMiddleware::class,
+    ];
+
+    /**
+     * Route::middleware('auth.jwt')->group(function () { ... });
+     * Semua route di dalam group wajib melewati middleware tersebut lebih dulu.
+     */
+    public static function middleware($nama): RouteGroup
+    {
+        return new RouteGroup((array) $nama);
+    }
+
+    /** @internal dipanggil oleh RouteGroup::group() */
+    public static function jalankanGroup(array $middleware, callable $isi): void
+    {
+        $sebelumnya = self::$middlewareAktif;
+        self::$middlewareAktif = array_merge($sebelumnya, $middleware);
+        try {
+            $isi();
+        } finally {
+            self::$middlewareAktif = $sebelumnya;
+        }
+    }
+
     public static function get(string $uri, $action): void    { self::add(['GET', 'HEAD'], $uri, $action); }
     public static function post(string $uri, $action): void   { self::add(['POST'], $uri, $action); }
     public static function put(string $uri, $action): void    { self::add(['PUT'], $uri, $action); }
@@ -139,11 +168,21 @@ class Route
             'regex'   => $regex,
             'action'  => $action,
             'api'     => self::$modeApi,
+            'middleware' => self::$middlewareAktif,
         ];
     }
 
     private static function jalankan(array $route, Request $request, array $params)
     {
+        // Middleware dijalankan lebih dulu. Jika menolak (mis. 401), controller tidak disentuh.
+        foreach ($route['middleware'] as $nama) {
+            $kelas   = self::$aliasMiddleware[$nama] ?? $nama;
+            $ditolak = (new $kelas())->handle($request);
+            if ($ditolak instanceof Response) {
+                return $ditolak;
+            }
+        }
+
         // Route web (bukan /api) yang mengubah data wajib membawa token CSRF.
         if (!$route['api'] && !in_array($request->method(), ['GET', 'HEAD'], true) && !$request->expectsJson()) {
             $token = (string) $request->input('_token', '');
@@ -206,5 +245,21 @@ class Route
         } else {
             echo (string) $hasil;
         }
+    }
+}
+
+/** Pembantu untuk Route::middleware('auth.jwt')->group(fn () => ...). */
+class RouteGroup
+{
+    private array $middleware;
+
+    public function __construct(array $middleware)
+    {
+        $this->middleware = $middleware;
+    }
+
+    public function group(callable $isi): void
+    {
+        Route::jalankanGroup($this->middleware, $isi);
     }
 }

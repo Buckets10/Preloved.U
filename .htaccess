@@ -12,7 +12,7 @@
 
 # Folder kode & database tidak boleh dibuka lewat browser
 <IfModule mod_rewrite.c>
-  RewriteRule ^(app|config|database|routes|resources|Model|Controller)/ - [F,L]
+  RewriteRule ^(app|config|database|routes|resources|tests|Model|Controller)/ - [F,L]
 </IfModule>
 <FilesMatch "\.(sqlite|md)$">
   Require all denied

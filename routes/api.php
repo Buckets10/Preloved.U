@@ -1,12 +1,22 @@
 <?php
 /**
  * routes/api.php : RESTful API (JSON). Semua URL otomatis diawali /api.
+ *
+ * PUBLIK (tanpa token):
+ *   POST           /api/login           -> AuthController::login   (Task 01: JWT Login)
+ *
+ * DILINDUNGI JWT (header "Authorization: Bearer <token>") (Task 02):
  *   GET            /api/programs        -> index
  *   POST           /api/programs        -> store
  *   GET            /api/programs/{id}   -> show
  *   PUT | PATCH    /api/programs/{id}   -> update
  *   DELETE         /api/programs/{id}   -> destroy
  */
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProgramController;
 
-Route::apiResource('programs', ProgramController::class);
+Route::post('login', [AuthController::class, 'login']);
+
+Route::middleware('auth.jwt')->group(function () {
+    Route::apiResource('programs', ProgramController::class);
+});

@@ -5,7 +5,7 @@ use App\Http\ValidationException;
 
 /**
  * Validator sederhana dengan aturan bergaya Laravel: 'required|max:100'.
- * Aturan yang didukung: required, string, numeric, integer, min:n, max:n.
+ * Aturan yang didukung: required, string, numeric, integer, email, min:n, max:n.
  * Pesan error diambil dari resources/lang/validation.php.
  */
 class Validator
@@ -73,6 +73,8 @@ class Validator
                 return is_string($nilai);
             case 'numeric':
                 return is_numeric($nilai);
+            case 'email':
+                return is_string($nilai) && filter_var($nilai, FILTER_VALIDATE_EMAIL) !== false;
             case 'integer':
                 return filter_var($nilai, FILTER_VALIDATE_INT) !== false;
             case 'max':

@@ -8,6 +8,7 @@ namespace App\Http;
 class Request
 {
     private array $input;
+    private array $auth = [];
     private string $method;
     private string $path;
 
@@ -57,6 +58,44 @@ class Request
     public function only(array $kunci): array
     {
         return array_intersect_key($this->input, array_flip($kunci));
+    }
+
+    /** Nilai header request (nama tidak peka huruf besar/kecil), mis. header('Authorization'). */
+    public function header(string $nama): ?string
+    {
+        $kunci = 'HTTP_' . strtoupper(str_replace('-', '_', $nama));
+        $nilai = $_SERVER[$kunci] ?? $_SERVER['REDIRECT_' . $kunci] ?? null;
+
+        if ($nilai === null && function_exists('getallheaders')) {
+            foreach (getallheaders() as $k => $v) {
+                if (strcasecmp($k, $nama) === 0) {
+                    $nilai = $v;
+                    break;
+                }
+            }
+        }
+        return $nilai !== null ? (string) $nilai : null;
+    }
+
+    /** Token dari header "Authorization: Bearer <token>". null jika header tidak ada / bukan Bearer / kosong. */
+    public function bearerToken(): ?string
+    {
+        $header = $this->header('Authorization');
+        if ($header !== null && preg_match('/^\s*Bearer\s+(\S+)\s*$/i', $header, $m)) {
+            return $m[1];
+        }
+        return null;
+    }
+
+    /** Payload JWT user yang sedang login (diisi oleh JwtMiddleware). */
+    public function auth(): array
+    {
+        return $this->auth;
+    }
+
+    public function setAuth(array $payload): void
+    {
+        $this->auth = $payload;
     }
 
     public function isApi(): bool

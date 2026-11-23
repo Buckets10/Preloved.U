@@ -170,15 +170,83 @@ Contoh `GET /api/programs`:
 }
 ```
 
-**Testing API:** (tiap request punya `pm.test` untuk status code, termasuk 404 dan 422; tangkapan layar ada di `docs/screenshots/`) import `docs/Preloved.U-Program-API.postman_collection.json` ke **Postman** atau **Insomnia**, lalu ubah variabel `base_url`.
+**Testing API:** (tiap request punya `pm.test` untuk status code, termasuk 404 dan 422; tambahkan tangkapan layar hasil run Postman Anda ke `docs/screenshots/`) import `docs/Preloved.U-Program-API.postman_collection.json` ke **Postman** atau **Insomnia**, lalu ubah variabel `base_url`.
 
 **Database:** default SQLite (`database/database.sqlite`, dibuat otomatis beserta 2 data contoh). Untuk MySQL, set `DB_CONNECTION=mysql` (host/user/password di `config/database.php`). Migrasi: `database/migrations/`, bisa dijalankan manual dengan `php database/migrate.php`.
+
+## Sprint 08 (JWT Authentication untuk RESTful API)
+
+Mengamankan API dengan **JWT (JSON Web Token)**: pengguna login lewat `POST /api/login`, menerima token, lalu menyertakannya di header `Authorization: Bearer <token>` untuk mengakses Program API. Token HS256 dibuat dan diverifikasi oleh `app/Support/Jwt.php` tanpa library eksternal.
+
+**Alur:** `Login → Verify User → JWT → JSON Response`, lalu `Request → JWT Middleware → Valid? → API / 401 Unauthorized`
+
+**Akun contoh (dibuat otomatis oleh migrasi):** `user@example.com` / `password`
+
+### 🔐 Task 01: Implement JWT Login
+
+`POST /api/login` ditangani `app/Http/Controllers/AuthController.php`:
+
+1. **Login**: input divalidasi (`email` wajib & format email, `password` wajib).
+2. **Verify User**: cari user di tabel `users` (`app/Models/User.php`), cocokkan password dengan `password_verify()` (password disimpan sebagai hash, bukan teks asli).
+3. **JWT**: buat token berisi `iss`, `sub` (id user), `email`, `iat`, `exp` (default berlaku 60 menit).
+4. **JSON Response**.
+
+Request:
+
+```json
+{ "email": "user@example.com", "password": "password" }
+```
+
+Response `200 OK`:
+
+```json
+{ "access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...", "token_type": "bearer" }
+```
+
+| Skenario testing | Hasil |
+|---|---|
+| Email benar + password benar | `200` + `access_token` |
+| JWT berhasil diperoleh | token 3 bagian (`header.payload.signature`) berawalan `eyJ` |
+| Password salah | `401` `{"message": "Email atau password salah."}` |
+| User tidak ditemukan | `401` dengan pesan yang sama (sengaja disamakan agar email terdaftar tidak bisa ditebak) |
+| Input kosong / format email salah | `422` + daftar `errors` |
+
+### 🛡️ Task 02: Protect Program API
+
+`routes/api.php` membungkus `Route::apiResource('programs', ...)` dengan `Route::middleware('auth.jwt')->group(...)`. Middleware `app/Http/Middleware/JwtMiddleware.php` memeriksa token sebelum controller dijalankan. `POST /api/login` tetap publik.
+
+| Kondisi | Hasil |
+|---|---|
+| Tanpa token | `401` `{"message": "Unauthorized"}` (ditolak) |
+| Token invalid (salah format, signature diubah, secret lain, `alg: none`) | `401` `{"message": "Token invalid"}` (ditolak) |
+| Token kedaluwarsa | `401` `{"message": "Token expired"}` (ditolak) |
+| Token valid | request diteruskan ke `ProgramController` (diterima) |
+
+Semua respons `401` menyertakan header `WWW-Authenticate: Bearer`. Endpoint yang dilindungi: `GET /api/programs`, `POST /api/programs`, `GET|PUT|PATCH|DELETE /api/programs/{id}`. Halaman web `/programs` tidak berubah.
+
+### 🧪 Task 03: Test JWT Authentication
+
+Import `docs/Preloved.U-Program-API.postman_collection.json` ke **Postman** atau **Insomnia**, ubah variabel `base_url`, lalu jalankan folder **Task 03** secara berurutan:
+
+| Langkah | Request | Hasil yang diharapkan |
+|---|---|---|
+| 01 Login | `POST /api/login` (tab Body) | `200 OK` + `access_token` |
+| 02 Copy Token | token disimpan otomatis ke variabel `access_token`, dipakai di tab **Authorization → Bearer Token** | token terisi |
+| 03 GET /api/programs | header `Authorization: Bearer <token>` | `200` Success + `data` |
+| 04 Remove Token | tanpa header `Authorization` | `401` `{"message": "Unauthorized"}` |
+| 05 Invalid Token | `Authorization: Bearer invalidtoken` | `401` `{"message": "Token invalid"}` |
+
+Folder **Task 01** (5 skenario login) dan **Task 02** (penolakan tiap method tanpa token + CRUD dengan token) juga tersedia; tiap request punya `pm.test`.
+
+**Tanpa Postman:** jalankan server (`php -S localhost:8000 router.php`), lalu di terminal lain `php tests/jwt_api_test.php`. Skrip menguji seluruh checklist Task 01-03 (33 pengujian). Hasil terakhir ada di `docs/hasil-uji-jwt.txt`.
+
+**Keamanan:** secret JWT dibaca dari `config/auth.php`. Untuk selain pengembangan lokal, set environment variable `JWT_SECRET` (string acak, minimal 32 karakter). Masa berlaku token bisa diatur lewat `JWT_TTL` (detik).
 
 ## 🚧 Belum Ada / Rencana
 
 - Memindahkan data Barang dari `barang.json` ke database (saat ini hanya Program yang memakai SQLite/MySQL)
 - CRUD dan REST API untuk Barang (pola yang sama seperti `ProgramController`)
-- Login yang aman (password di-hash di server dengan session/JWT)
+- Menghubungkan login web (saat ini `localStorage`) dengan JWT, plus endpoint registrasi, logout, dan refresh token
 - Verifikasi email kampus
 - Rating sederhana setelah transaksi
 - Chat langsung di platform (fitur lanjutan)
@@ -188,7 +256,8 @@ Contoh `GET /api/programs`:
 
 - **Frontend:** HTML (semantic), CSS (responsive), JavaScript (DOM & event handling)
 - **Backend:** PHP (OOP, arsitektur MVC, RESTful API, validasi request)
-- **Database:** JSON (data barang); SQLite/MySQL via PDO (data Program)
+- **Database:** JSON (data barang); SQLite/MySQL via PDO (data Program dan User)
+- **Autentikasi:** JWT HS256 (login, middleware Bearer token)
 - **API Testing:** Postman / Insomnia
 - **Version Control:** Git & GitHub
 
@@ -237,12 +306,14 @@ Preloved.U/
 │   ├── helpers.php            # view(), response(), redirect(), old(), errors()
 │   ├── Http/
 │   │   ├── Controllers/ProgramController.php   # CRUD + validasi + API
+│   │   ├── Controllers/AuthController.php      # POST /api/login (JWT)
+│   │   ├── Middleware/JwtMiddleware.php        # cek Bearer token -> 401 jika gagal
 │   │   ├── Request.php        # input request + validate()
 │   │   ├── Response.php       # response HTML/JSON/redirect
 │   │   └── ValidationException.php
-│   ├── Models/                # Model dasar (gaya Eloquent) dan Program
+│   ├── Models/                # Model dasar (gaya Eloquent), Program, User
 │   ├── Database/              # Connection (PDO), Migrator
-│   └── Support/               # Route (web/api) dan Validator
+│   └── Support/               # Route (+ middleware group), Validator, Jwt, JwtException
 ├── routes/
 │   ├── web.php                # Route::resource('programs', ...)
 │   └── api.php                # Route::apiResource('programs', ...)
@@ -251,10 +322,12 @@ Preloved.U/
 │   ├── views/layouts/app.php
 │   └── lang/validation.php    # pesan validasi (Bahasa Indonesia)
 ├── database/
-│   ├── migrations/            # migrasi tabel programs
+│   ├── migrations/            # migrasi tabel programs dan users
 │   └── migrate.php
 ├── config/database.php        # koneksi SQLite / MySQL
-├── docs/                      # koleksi Postman dan tangkapan layar pengujian API
+├── config/auth.php            # secret, masa berlaku, dan issuer JWT
+├── tests/jwt_api_test.php     # uji otomatis Task 01-03 (php tests/jwt_api_test.php)
+├── docs/                      # koleksi Postman dan hasil uji (hasil-uji-jwt.txt)
 ├── barang.json                # data barang (sumber data object)
 ├── style.css, program.css     # tampilan
 ├── script.js                  # interaksi (popup, favorit, akun, post barang)
@@ -283,6 +356,7 @@ Preloved.U/
 | 7 | Sprint 06: Dari OOP menjadi MVC | Selesai |
 | 9 | Migration, Model, Eloquent, dan CRUD (dasar Program) | Selesai |
 | 10 | Sprint 07: CRUD di Controller, Request & Validation, RESTful API | Selesai |
+| 11 | Sprint 08: JWT Authentication (login, proteksi API, pengujian) | Selesai |
 
 ## 📄 Mata Kuliah
 

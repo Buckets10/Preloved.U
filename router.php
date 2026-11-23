@@ -6,7 +6,7 @@
  */
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
-if (preg_match('#^/(app|config|database|routes|resources|Model|Controller|\.git)(/|$)#', $path)
+if (preg_match('#^/(app|config|database|routes|resources|tests|Model|Controller|\.git)(/|$)#', $path)
     || preg_match('#\.(sqlite|md)$#', $path)) {
     http_response_code(403);
     echo '403 Forbidden';

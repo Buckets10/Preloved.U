@@ -37,6 +37,12 @@ class Response
         return $this;
     }
 
+    public function header(string $nama, string $nilai): self
+    {
+        $this->headers[$nama] = $nilai;
+        return $this;
+    }
+
     public function getStatus(): int
     {
         return $this->status;
