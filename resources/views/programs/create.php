@@ -4,5 +4,6 @@
 $aksi   = url('programs');
 $metode = 'POST';
 $tombol = 'Simpan';
-$nilai  = ['nama' => '', 'deskripsi' => ''];
+$nilai  = ['nama' => '', 'deskripsi' => '', 'image' => ''];
+$gambarWajib = true;
 require __DIR__ . '/_form.php';

@@ -36,3 +36,10 @@
 .program-form .input-error { border-color: #B3261E; }
 .field-error { color: #B3261E; font-size: 0.85rem; }
 .form-actions { display: flex; gap: 10px; margin-top: 16px; }
+
+/* Upload & tampilan gambar program */
+.program-thumb { display: block; width: 96px; height: 96px; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--border); background: var(--white); }
+.tanpa-gambar { display: inline-block; color: var(--text-muted); font-size: 0.8rem; }
+.gambar-saat-ini { display: flex; align-items: center; gap: 12px; color: var(--text-muted); font-size: 0.85rem; }
+.field-hint { color: var(--text-muted); font-size: 0.8rem; }
+.program-form input[type="file"] { padding: 8px 10px; background: var(--white); }

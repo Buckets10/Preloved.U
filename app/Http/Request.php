@@ -8,14 +8,17 @@ namespace App\Http;
 class Request
 {
     private array $input;
+    /** @var UploadedFile[] file upload (multipart/form-data), kunci = nama input file */
+    private array $files;
     private array $auth = [];
     private string $method;
     private string $path;
 
-    public function __construct(?string $method = null, ?string $path = null, ?array $input = null)
+    public function __construct(?string $method = null, ?string $path = null, ?array $input = null, ?array $files = null)
     {
         $this->path   = $path ?? self::pathSaatIni();
         $this->input  = $input ?? $this->bacaInput();
+        $this->files  = $files ?? self::bacaFile();
         $this->method = strtoupper($method ?? $this->tentukanMethod());
     }
 
@@ -42,6 +45,33 @@ class Request
     public function input(string $kunci, $bawaan = null)
     {
         return $this->input[$kunci] ?? $bawaan;
+    }
+
+    /** File upload dengan nama input tertentu (mis. file('image')), atau null jika tidak dikirim. */
+    public function file(string $kunci): ?UploadedFile
+    {
+        return $this->files[$kunci] ?? null;
+    }
+
+    /** true bila pengguna memilih file dan file itu sampai di server tanpa error upload. */
+    public function hasFile(string $kunci): bool
+    {
+        $file = $this->file($kunci);
+        return $file !== null && $file->isValid();
+    }
+
+    /**
+     * true bila isi request melebihi post_max_size di php.ini. Dalam kasus ini PHP membuang
+     * $_POST dan $_FILES sekaligus, sehingga token CSRF dan file tidak pernah terbaca.
+     */
+    public function postTerlaluBesar(): bool
+    {
+        if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || $_POST || $_FILES) {
+            return false;
+        }
+        $batas  = self::keByte((string) ini_get('post_max_size'));
+        $ukuran = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
+        return $batas > 0 && $ukuran > $batas;
     }
 
     /** Memungkinkan $request->nama dan $request->deskripsi seperti di Laravel. */
@@ -118,7 +148,8 @@ class Request
      */
     public function validate(array $rules, array $messages = []): array
     {
-        return \App\Support\Validator::make($this->input, $rules, $messages)->validate();
+        // File upload ikut divalidasi bersama input teks (aturan: required|image|max:2048, dst).
+        return \App\Support\Validator::make($this->input + $this->files, $rules, $messages)->validate();
     }
 
     private function tentukanMethod(): string
@@ -153,6 +184,33 @@ class Request
         }
 
         return $data;
+    }
+
+    /** Mengubah $_FILES menjadi objek UploadedFile (hanya input file tunggal; input array diabaikan). */
+    private static function bacaFile(): array
+    {
+        $hasil = [];
+        foreach ($_FILES as $kunci => $file) {
+            if (is_array($file) && isset($file['error']) && !is_array($file['error'])) {
+                $hasil[(string) $kunci] = new UploadedFile($file);
+            }
+        }
+        return $hasil;
+    }
+
+    /** "8M" / "2G" / "512K" -> byte. */
+    private static function keByte(string $nilai): int
+    {
+        $nilai = trim($nilai);
+        $angka = (int) $nilai;
+        switch (strtolower(substr($nilai, -1))) {
+            case 'g': $angka *= 1024;   // lanjut ke bawah
+            // no break
+            case 'm': $angka *= 1024;
+            // no break
+            case 'k': $angka *= 1024;
+        }
+        return $angka;
     }
 
     /** Path request relatif terhadap folder project, tanpa slash di awal/akhir. */

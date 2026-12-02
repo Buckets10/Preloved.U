@@ -183,6 +183,12 @@ class Route
             }
         }
 
+        // Upload melebihi post_max_size: PHP membuang $_POST & $_FILES (token CSRF ikut hilang).
+        // Jawab dengan pesan ukuran file, bukan error "token tidak valid".
+        if ($request->postTerlaluBesar()) {
+            throw ValidationException::fileTerlaluBesar();
+        }
+
         // Route web (bukan /api) yang mengubah data wajib membawa token CSRF.
         if (!$route['api'] && !in_array($request->method(), ['GET', 'HEAD'], true) && !$request->expectsJson()) {
             $token = (string) $request->input('_token', '');

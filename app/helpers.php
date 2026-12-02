@@ -14,6 +14,12 @@ function base_path(string $path = ''): string
 /** Folder tempat project berada di URL, mis. "/Preloved.U" atau "" (kalau di root). */
 function base_url(string $path = ''): string
 {
+    // php -S dengan router.php: document root = folder project. Untuk URL berekstensi (mis. /storage/x.png)
+    // PHP mengisi SCRIPT_NAME dengan path request itu sendiri, jadi jangan dipakai untuk menghitung folder.
+    if (PHP_SAPI === 'cli-server') {
+        return $path !== '' ? '/' . ltrim($path, '/') : '';
+    }
+
     $dir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/index.php'));
     $dir = rtrim($dir, '/');
     return $dir . ($path !== '' ? '/' . ltrim($path, '/') : '');
@@ -22,6 +28,12 @@ function base_url(string $path = ''): string
 function url(string $path = ''): string
 {
     return base_url($path);
+}
+
+/** URL publik file di storage, mis. storage_url('programs/ab12.jpg') => /Preloved.U/storage/programs/ab12.jpg */
+function storage_url(string $path): string
+{
+    return \App\Support\Storage::url($path);
 }
 
 function config(string $key, $default = null)

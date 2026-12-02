@@ -14,12 +14,19 @@
   <div class="program-tabel">
     <table>
       <thead>
-        <tr><th>ID</th><th>Nama</th><th>Deskripsi</th><th>Aksi</th></tr>
+        <tr><th>ID</th><th>Gambar</th><th>Nama</th><th>Deskripsi</th><th>Aksi</th></tr>
       </thead>
       <tbody>
       <?php foreach ($programs as $program): ?>
         <tr>
           <td><?= (int) $program->id ?></td>
+          <td>
+            <?php if ($program->image): ?>
+              <img src="<?= e($program->imageUrl()) ?>" alt="Gambar <?= e($program->nama) ?>" class="program-thumb" loading="lazy">
+            <?php else: ?>
+              <span class="tanpa-gambar">Belum ada gambar</span>
+            <?php endif; ?>
+          </td>
           <td><?= e($program->nama) ?></td>
           <td><?= e($program->deskripsi) ?></td>
           <td class="aksi">

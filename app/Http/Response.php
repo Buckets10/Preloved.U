@@ -23,6 +23,17 @@ class Response
         return $this;
     }
 
+    /** Kirim isi file (mis. gambar) apa adanya, dengan cache dan nosniff. */
+    public function file(string $path, string $mime): self
+    {
+        $this->status = 200;
+        $this->headers['Content-Type'] = $mime;
+        $this->headers['X-Content-Type-Options'] = 'nosniff';
+        $this->headers['Cache-Control'] = 'public, max-age=86400';
+        $this->body = (string) file_get_contents($path);
+        return $this;
+    }
+
     public function redirect(string $lokasi, int $status = 302): self
     {
         $this->status = $status;

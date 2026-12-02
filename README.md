@@ -242,6 +242,32 @@ Folder **Task 01** (5 skenario login) dan **Task 02** (penolakan tiap method tan
 
 **Keamanan:** secret JWT dibaca dari `config/auth.php`. Untuk selain pengembangan lokal, set environment variable `JWT_SECRET` (string acak, minimal 32 karakter). Masa berlaku token bisa diatur lewat `JWT_TTL` (detik).
 
+## Sprint 09 (File Upload: gambar Program)
+
+Menambahkan gambar pada **Program**: kolom `image`, form upload, validasi file, dan tampilan gambar. Alur: `Form (multipart/form-data) -> Request -> Validation -> Storage -> path di Database -> View`.
+
+### Add Image Field
+Migration `database/migrations/2026_12_01_000001_add_image_to_programs_table.php` menambah kolom `image VARCHAR(255) NULL` pada tabel `programs` (jalan otomatis, atau `php database/migrate.php`). Yang disimpan di database hanya **path** (mis. `programs/ab12....jpg`), bukan file-nya. `image` masuk `$fillable` di `app/Models/Program.php`, sehingga bisa disimpan lewat `Program::create()` / `update()`. Data lama tetap valid (`image` = NULL).
+
+### Build File Upload
+`resources/views/programs/_form.php` memakai `enctype="multipart/form-data"` dan `<input type="file" name="image">`. `ProgramController::store()` mengambil file lewat `$request->file('image')`, lalu `->store('programs')` menyimpannya ke `storage/app/public/programs/` dengan nama acak. Ekstensi ditentukan dari isi file, bukan dari nama bawaan pengguna.
+
+### Add File Validation
+Aturan: `image` => `required|image|max:2048` (form tambah). Hasil:
+
+| Kasus | Hasil |
+|---|---|
+| Tanpa file | Ditolak: "Gambar wajib dipilih. Silakan pilih file gambar terlebih dahulu." |
+| Bukan gambar (`.txt`, atau teks yang diberi ekstensi `.jpg`) | Ditolak: "File yang dipilih bukan gambar. Gunakan file JPG, PNG, GIF, WEBP, atau BMP." |
+| Lebih dari 2048 KB | Ditolak: "Ukuran gambar terlalu besar. Maksimal 2 MB (2048 KB)..." (termasuk file yang melebihi batas `php.ini`) |
+
+Pesan tampil di bawah input file di form. Pada halaman edit, gambar boleh dikosongkan (gambar lama dipertahankan); jika diisi tetap divalidasi. Di **API** (`/api/programs`) gambar bersifat opsional agar klien API lama tetap jalan, tetapi bila dikirim (multipart) divalidasi dengan aturan yang sama dan gagal dengan `422` + `errors.image`. Untuk mewajibkannya di API, ubah `rules(!$request->isApi())` menjadi `rules(true)` di `ProgramController::store()`.
+
+### Display Uploaded Image
+Halaman `/programs` mengambil `image` dari database dan menampilkannya lewat `<img src=".../storage/programs/<file>">`. URL publik `/storage/{folder}/{file}` dilayani `StorageController` (pengganti `php artisan storage:link`, tanpa symlink sehingga aman di Windows/XAMPP). Folder `storage/app` sendiri diblokir dari akses langsung. Saat gambar diganti atau program dihapus, file lama ikut dibersihkan dari storage. Respons JSON API menyertakan `image` dan `image_url`.
+
+**Testing:** jalankan server (`php -S localhost:8000 router.php`), lalu di terminal lain `php tests/upload_test.php` (32 pengujian, perlu ekstensi `curl`). Tes JWT lama tetap lulus (`php tests/jwt_api_test.php`, 33 pengujian).
+
 ## 🚧 Belum Ada / Rencana
 
 - Memindahkan data Barang dari `barang.json` ke database (saat ini hanya Program yang memakai SQLite/MySQL)
@@ -256,7 +282,7 @@ Folder **Task 01** (5 skenario login) dan **Task 02** (penolakan tiap method tan
 
 - **Frontend:** HTML (semantic), CSS (responsive), JavaScript (DOM & event handling)
 - **Backend:** PHP (OOP, arsitektur MVC, RESTful API, validasi request)
-- **Database:** JSON (data barang); SQLite/MySQL via PDO (data Program dan User)
+- **Database:** JSON (data barang); SQLite/MySQL via PDO (data Program dan User); file gambar di `storage/app/public`
 - **Autentikasi:** JWT HS256 (login, middleware Bearer token)
 - **API Testing:** Postman / Insomnia
 - **Version Control:** Git & GitHub
@@ -307,13 +333,15 @@ Preloved.U/
 │   ├── Http/
 │   │   ├── Controllers/ProgramController.php   # CRUD + validasi + API
 │   │   ├── Controllers/AuthController.php      # POST /api/login (JWT)
+│   │   ├── Controllers/StorageController.php   # GET /storage/... (menampilkan gambar upload)
 │   │   ├── Middleware/JwtMiddleware.php        # cek Bearer token -> 401 jika gagal
-│   │   ├── Request.php        # input request + validate()
+│   │   ├── Request.php        # input request, file upload, validate()
+│   │   ├── UploadedFile.php   # file upload (cek isi, simpan ke storage)
 │   │   ├── Response.php       # response HTML/JSON/redirect
 │   │   └── ValidationException.php
 │   ├── Models/                # Model dasar (gaya Eloquent), Program, User
 │   ├── Database/              # Connection (PDO), Migrator
-│   └── Support/               # Route (+ middleware group), Validator, Jwt, JwtException
+│   └── Support/               # Route (+ middleware group), Validator, Storage, Jwt, JwtException
 ├── routes/
 │   ├── web.php                # Route::resource('programs', ...)
 │   └── api.php                # Route::apiResource('programs', ...)
@@ -326,7 +354,9 @@ Preloved.U/
 │   └── migrate.php
 ├── config/database.php        # koneksi SQLite / MySQL
 ├── config/auth.php            # secret, masa berlaku, dan issuer JWT
+├── storage/app/public/        # file upload (gambar program), isi diabaikan git
 ├── tests/jwt_api_test.php     # uji otomatis Task 01-03 (php tests/jwt_api_test.php)
+├── tests/upload_test.php      # uji otomatis upload gambar (php tests/upload_test.php)
 ├── docs/                      # koleksi Postman dan hasil uji (hasil-uji-jwt.txt)
 ├── barang.json                # data barang (sumber data object)
 ├── style.css, program.css     # tampilan
@@ -357,7 +387,8 @@ Preloved.U/
 | 9 | Migration, Model, Eloquent, dan CRUD (dasar Program) | Selesai |
 | 10 | Sprint 07: CRUD di Controller, Request & Validation, RESTful API | Selesai |
 | 11 | Sprint 08: JWT Authentication (login, proteksi API, pengujian) | Selesai |
+| 12 | Sprint 09: File Upload gambar Program (migration, form, validasi, tampil) | Selesai |
 
 ## 📄 Mata Kuliah
 
-Pemrograman Web, Teknik Informatika
+Pemrograman Web, Teknik Informatika
