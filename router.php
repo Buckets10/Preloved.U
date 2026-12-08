@@ -4,9 +4,11 @@
  * File statis (css, js, img) dilayani langsung; folder kode & database diblokir;
  * sisanya diteruskan ke index.php (front controller).
  */
-$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+// Di-decode supaya nama file berspasi (mis. "img/buku 1.jpg" -> /img/buku%201.jpg) tetap dikenali sebagai file statis.
+$path = rawurldecode((string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 
-if (preg_match('#^/(app|config|database|routes|resources|tests|Model|Controller|storage/app|\.git)(/|$)#', $path)
+if (strpos($path, '..') !== false
+    || preg_match('#^/(app|config|database|routes|resources|tests|Model|Controller|storage/app|\.git)(/|$)#', $path)
     || preg_match('#\.(sqlite|md)$#', $path)) {
     http_response_code(403);
     echo '403 Forbidden';

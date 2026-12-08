@@ -268,6 +268,95 @@ Halaman `/programs` mengambil `image` dari database dan menampilkannya lewat `<i
 
 **Testing:** jalankan server (`php -S localhost:8000 router.php`), lalu di terminal lain `php tests/upload_test.php` (32 pengujian, perlu ekstensi `curl`). Tes JWT lama tetap lulus (`php tests/jwt_api_test.php`, 33 pengujian).
 
+## Sprint 10 (Integrasi Frontend: CORS, Fetch API, CRUD, dan JWT)
+
+Frontend di folder `frontend/` (HTML, CSS, JavaScript murni) berjalan di `http://localhost:3000` dan mengelola **barang bekas yang dijual di Preloved.U** lewat RESTful API di `http://localhost:8000`. Keduanya beda *origin* (beda port), sehingga browser hanya meneruskan response API ke JavaScript jika server mengizinkannya lewat CORS.
+
+**Alur:** `Frontend (:3000) -> Fetch API -> CORS -> JWT Middleware -> BarangApiController -> Eloquent (Barang) -> Database -> JSON -> render di halaman`
+
+### 📦 API Barang (`/api/barang`)
+
+Tabel `barang` dibuat otomatis oleh migrasi `2026_12_07_000001_create_barang_table` dan diisi dari `barang.json`, jadi data awalnya sama dengan halaman utama. Semua endpoint dilindungi JWT (Bearer token).
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/api/barang` | daftar barang |
+| POST | `/api/barang` | tambah barang (201) |
+| GET | `/api/barang/{id}` | detail barang |
+| PUT | `/api/barang/{id}` | ubah barang |
+| DELETE | `/api/barang/{id}` | hapus barang |
+
+Field: `nama`, `merk`, `ukuran`, `kondisi`, `harga` (bilangan bulat 0 s.d. 1 miliar), `kategori` (`buku`/`elektronik`/`perabot`), `status` (`tersedia`/`nego`/`terjual`), `wa` (dinormalisasi ke format `62xxxxxxxxxx`), `deskripsi`, dan `foto` (opsional, maks. 2 MB; respons berisi `foto_url`). Endpoint `/api/programs` dari sprint sebelumnya tetap ada.
+
+### 🌐 Task 01: Configure CORS
+
+- `config/cors.php`: `allowed_origins` berisi `http://localhost:3000` (bisa diganti lewat environment variable `CORS_ALLOWED_ORIGINS`, dipisah koma), plus `allowed_methods`, `allowed_headers` (termasuk `Authorization` untuk JWT), dan `max_age`.
+- `app/Http/Middleware/CorsMiddleware.php`: dipanggil di `index.php` **sebelum** route dan JWT middleware.
+
+```php
+'allowed_origins' => [
+    'http://localhost:3000',
+],
+```
+
+| Kondisi | Hasil |
+|---|---|
+| Preflight `OPTIONS /api/...` dari origin yang diizinkan | `204` + `Access-Control-Allow-Origin/Methods/Headers/Max-Age` (tanpa token, tidak kena `401`) |
+| Preflight dari origin lain | `403`, tanpa header izin (browser memblokir) |
+| Request asli (200, 201, 401, 404, 422, ...) dari origin yang diizinkan | `Access-Control-Allow-Origin: http://localhost:3000` + `Vary: Origin` |
+| Tanpa header `Origin` (Postman, curl) | berjalan normal, tanpa header CORS |
+
+Preflight diperlukan karena frontend mengirim header `Authorization` dan body JSON. Response `401`/`422`/`404` juga diberi header CORS agar frontend bisa membaca pesannya, bukan melihat "CORS error". Jika origin frontend tidak terdaftar, browser menampilkan `blocked by CORS policy` dan frontend menampilkan pesan "Tidak dapat terhubung ke API".
+
+### 📥 Task 02: Consume API (GET)
+
+`frontend/app.js` memakai Fetch API untuk `GET /api/barang`, membaca JSON, lalu `renderBarangList()` membuat kartu barang (foto, nama, harga rupiah, status, kategori, tombol WhatsApp) secara dinamis, tanpa data hard-code di HTML. Karena API dilindungi JWT, request menyertakan header `Authorization`:
+
+```js
+fetch('http://localhost:8000/api/barang', {
+  headers: { Accept: 'application/json', Authorization: 'Bearer ' + token },
+})
+  .then(response => response.json())
+  .then(data => renderBarangList(data.data));
+```
+
+(Pada kode aplikasi, pemanggilan ini dibungkus fungsi `api()` yang juga menangani error.) Teks dari API dipasang dengan `textContent`, bukan `innerHTML`, sehingga aman dari XSS. Ada juga kolom cari dan filter kategori (dikerjakan di browser dari data yang sudah dimuat).
+
+### 🔁 Task 03: Connect CRUD to Frontend
+
+| Aksi di UI | Endpoint | Sukses | Error yang ditangani |
+|---|---|---|---|
+| Halaman dimuat / Muat ulang | `GET /api/barang` | daftar tampil | pesan gagal muat, `401` -> login |
+| Simpan (form tambah) | `POST /api/barang` | `201`, toast, daftar diperbarui | `422` -> pesan di bawah field |
+| Edit (mengisi form) | `GET /api/barang/{id}` | form terisi | `404` -> daftar dimuat ulang |
+| Simpan Perubahan | `PUT /api/barang/{id}` | `200`, toast, daftar diperbarui | `422`, `404` |
+| Hapus (dengan konfirmasi) | `DELETE /api/barang/{id}` | `200`, kartu hilang | `404`, error server |
+
+Foto bersifat opsional. Tanpa foto, data dikirim sebagai JSON. Dengan foto, dikirim `multipart/form-data`; untuk update dengan foto dipakai `POST` + field `_method=PUT` karena PHP tidak membaca multipart pada method `PUT` asli. Foto bawaan di folder `img/` tidak pernah ikut terhapus saat barang dihapus atau fotonya diganti.
+
+### 🔑 JWT di Frontend
+
+Form login memanggil `POST /api/login`, menyimpan `access_token` di `sessionStorage` (hilang saat tab ditutup), lalu menyertakannya sebagai `Authorization: Bearer <token>` pada semua request barang. Jika server menjawab `401` (token invalid/kedaluwarsa), token dihapus dan pengguna dikembalikan ke halaman login. Akun contoh: `user@example.com` / `password`.
+
+### ▶️ Menjalankan dan Menguji
+
+Buka **dua terminal** di folder project:
+
+```
+php -S localhost:8000 router.php        # API
+php -S localhost:3000 -t frontend       # frontend
+```
+
+Buka `http://localhost:3000`, masuk dengan akun contoh, lalu coba tambah, ubah, dan hapus barang. Cek tab **Network** di DevTools: response API membawa `Access-Control-Allow-Origin`, dan tab **Console** tidak menampilkan CORS error. Origin `localhost` dan `127.0.0.1` dianggap berbeda; buka lewat `localhost` (atau tambahkan origin lain di `config/cors.php`).
+
+| Tes | Perintah | Hasil |
+|---|---|---|
+| CORS (preflight + header) | `php tests/cors_test.php` | `docs/hasil-uji-cors.txt` |
+| API barang (CRUD, JWT, validasi) | `php tests/barang_api_test.php` | `docs/hasil-uji-barang-api.txt` |
+| Frontend di browser (opsional, Playwright) | `python tests/e2e_frontend.py` | `docs/hasil-uji-frontend.txt`, screenshot di `docs/bukti-frontend/` |
+
+Perbaikan kecil: `router.php` kini men-decode URL sehingga foto berspasi seperti `img/buku 1.jpg` ikut tampil saat memakai `php -S`, dan menolak path yang mengandung `..`.
+
 ## 🚧 Belum Ada / Rencana
 
 - Memindahkan data Barang dari `barang.json` ke database (saat ini hanya Program yang memakai SQLite/MySQL)
@@ -280,10 +369,11 @@ Halaman `/programs` mengambil `image` dari database dan menampilkannya lewat `<i
 
 ## 🛠️ Tech Stack
 
-- **Frontend:** HTML (semantic), CSS (responsive), JavaScript (DOM & event handling)
+- **Frontend:** HTML (semantic), CSS (responsive), JavaScript (DOM, event handling, Fetch API)
 - **Backend:** PHP (OOP, arsitektur MVC, RESTful API, validasi request)
 - **Database:** JSON (data barang); SQLite/MySQL via PDO (data Program dan User); file gambar di `storage/app/public`
 - **Autentikasi:** JWT HS256 (login, middleware Bearer token)
+- **Lintas origin:** CORS (`config/cors.php`, `CorsMiddleware`)
 - **API Testing:** Postman / Insomnia
 - **Version Control:** Git & GitHub
 
@@ -335,6 +425,8 @@ Preloved.U/
 │   │   ├── Controllers/AuthController.php      # POST /api/login (JWT)
 │   │   ├── Controllers/StorageController.php   # GET /storage/... (menampilkan gambar upload)
 │   │   ├── Middleware/JwtMiddleware.php        # cek Bearer token -> 401 jika gagal
+│   │   ├── Controllers/BarangApiController.php # API CRUD barang (JSON, dilindungi JWT)
+│   │   ├── Middleware/CorsMiddleware.php       # preflight OPTIONS + header CORS (config/cors.php)
 │   │   ├── Request.php        # input request, file upload, validate()
 │   │   ├── UploadedFile.php   # file upload (cek isi, simpan ke storage)
 │   │   ├── Response.php       # response HTML/JSON/redirect
@@ -354,10 +446,15 @@ Preloved.U/
 │   └── migrate.php
 ├── config/database.php        # koneksi SQLite / MySQL
 ├── config/auth.php            # secret, masa berlaku, dan issuer JWT
+├── config/cors.php            # origin, method, dan header yang diizinkan CORS
+├── frontend/                  # frontend (localhost:3000): index.html, style.css, app.js (Fetch API + JWT)
 ├── storage/app/public/        # file upload (gambar program), isi diabaikan git
 ├── tests/jwt_api_test.php     # uji otomatis Task 01-03 (php tests/jwt_api_test.php)
 ├── tests/upload_test.php      # uji otomatis upload gambar (php tests/upload_test.php)
-├── docs/                      # koleksi Postman dan hasil uji (hasil-uji-jwt.txt)
+├── tests/cors_test.php        # uji otomatis CORS (php tests/cors_test.php)
+├── tests/barang_api_test.php  # uji otomatis API barang (php tests/barang_api_test.php)
+├── tests/e2e_frontend.py      # uji browser (Playwright) untuk frontend, opsional
+├── docs/                      # koleksi Postman, hasil uji (jwt, cors, frontend), bukti-frontend/ (screenshot)
 ├── barang.json                # data barang (sumber data object)
 ├── style.css, program.css     # tampilan
 ├── script.js                  # interaksi (popup, favorit, akun, post barang)
@@ -388,6 +485,7 @@ Preloved.U/
 | 10 | Sprint 07: CRUD di Controller, Request & Validation, RESTful API | Selesai |
 | 11 | Sprint 08: JWT Authentication (login, proteksi API, pengujian) | Selesai |
 | 12 | Sprint 09: File Upload gambar Program (migration, form, validasi, tampil) | Selesai |
+| 13 | Sprint 10: Integrasi frontend barang (CORS, Fetch API, CRUD, JWT) | Selesai |
 
 ## 📄 Mata Kuliah
 

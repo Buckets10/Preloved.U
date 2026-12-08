@@ -1,0 +1,38 @@
+
+== Proteksi JWT ==
+  [PASS] GET /api/barang tanpa token -> 401  -> status 401
+  [PASS] Login -> 200 + token
+
+== READ ==
+  [PASS] GET /api/barang + token -> 200, data berupa daftar  -> status 200, 5 barang
+  [PASS] Tiap barang punya nama, harga (angka), kategori, status, wa, foto_url
+
+== CREATE ==
+  [PASS] POST valid -> 201 + data baru  -> status 201, id 6
+  [PASS] Nomor WA dinormalisasi: 0812 3456 7890 -> 6281234567890  -> 6281234567890
+  [PASS] Barang baru muncul di GET /api/barang
+
+== Validasi (422) ==
+  [PASS] POST data kosong -> 422 dengan error di: nama, merk, ukuran, kondisi, harga, kategori, status, wa, deskripsi  -> status 422
+  [PASS] POST harga negatif -> 422 dengan error di: harga  -> status 422
+  [PASS] POST harga bukan angka -> 422 dengan error di: harga  -> status 422
+  [PASS] POST harga pecahan -> 422 dengan error di: harga  -> status 422
+  [PASS] POST kategori tidak dikenal -> 422 dengan error di: kategori  -> status 422
+  [PASS] POST status tidak dikenal -> 422 dengan error di: status  -> status 422
+  [PASS] POST WA salah format -> 422 dengan error di: wa  -> status 422
+  [PASS] POST nama > 100 karakter -> 422 dengan error di: nama  -> status 422
+  [PASS] POST nama berupa array -> 422 dengan error di: nama  -> status 422
+
+== UPDATE ==
+  [PASS] PUT -> 200 + data berubah  -> status 200
+  [PASS] GET /api/barang/{id} mengembalikan data terbaru
+  [PASS] PUT data tidak valid -> 422  -> status 422
+  [PASS] PUT id tidak ada -> 404  -> status 404
+
+== DELETE ==
+  [PASS] DELETE -> 200  -> status 200
+  [PASS] GET setelah dihapus -> 404  -> status 404
+  [PASS] DELETE ulang -> 404  -> status 404
+  [PASS] Jumlah barang kembali seperti semula
+
+Hasil: 24 lulus, 0 gagal

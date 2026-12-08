@@ -11,12 +11,18 @@
  *   GET            /api/programs/{id}   -> show
  *   PUT | PATCH    /api/programs/{id}   -> update
  *   DELETE         /api/programs/{id}   -> destroy
+ *
+ * Barang bekas (data utama Preloved.U), juga dilindungi JWT:
+ *   GET|POST       /api/barang          -> BarangApiController index | store
+ *   GET|PUT|PATCH|DELETE /api/barang/{id} -> show | update | destroy
  */
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BarangApiController;
 use App\Http\Controllers\ProgramController;
 
 Route::post('login', [AuthController::class, 'login']);
 
 Route::middleware('auth.jwt')->group(function () {
     Route::apiResource('programs', ProgramController::class);
+    Route::apiResource('barang', BarangApiController::class);
 });

@@ -22,5 +22,13 @@ return [
         'email'     => 'Email',
         'password'  => 'Password',
         'image'     => 'Gambar',
+        'merk'      => 'Merk',
+        'ukuran'    => 'Ukuran',
+        'kondisi'   => 'Kondisi',
+        'harga'     => 'Harga',
+        'kategori'  => 'Kategori',
+        'status'    => 'Status',
+        'wa'        => 'Nomor WA',
+        'foto'      => 'Foto',
     ],
 ];
