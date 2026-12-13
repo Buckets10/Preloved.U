@@ -489,4 +489,7 @@ Preloved.U/
 
 ## 📄 Mata Kuliah
 
-Pemrograman Web, Teknik Informatika
+Pemrograman Web, Teknik Informatika
+## Dokumentasi tambahan
+- Deck materi Pertemuan 12 (File Storage & File Upload): `docs/pertemuan-12-deck.html`
+- Ringkasan Sprint 09 (file upload): `docs/sprint-09-file-upload.md`
