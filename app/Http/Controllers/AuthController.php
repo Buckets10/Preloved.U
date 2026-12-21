@@ -16,6 +16,34 @@ use App\Support\Jwt;
  */
 class AuthController
 {
+    /** Buat akun baru yang dapat dipakai oleh halaman utama dan frontend barang. */
+    public function register(Request $request)
+    {
+        $data = $request->validate([
+            'name'     => 'required|string|max:100',
+            'email'    => 'required|email|max:191',
+            'password' => 'required|string|min:6|max:255',
+        ]);
+
+        $email = strtolower(trim((string) $data['email']));
+        if (User::findByEmail($email)) {
+            return response()->json([
+                'message' => 'Email ini sudah terdaftar.',
+            ], 409);
+        }
+
+        $user = User::create([
+            'name'     => trim((string) $data['name']),
+            'email'    => $email,
+            'password' => password_hash((string) $data['password'], PASSWORD_DEFAULT),
+        ]);
+
+        return response()->json([
+            'message' => 'Akun berhasil dibuat.',
+            'user'    => $user->toArray(),
+        ], 201);
+    }
+
     public function login(Request $request)
     {
         // 1. LOGIN: validasi input
@@ -50,6 +78,7 @@ class AuthController
         return response()->json([
             'access_token' => $token,
             'token_type'   => 'bearer',
+            'user'         => $user->toArray(),
         ], 200);
     }
 }

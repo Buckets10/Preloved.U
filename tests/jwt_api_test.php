@@ -85,6 +85,24 @@ cek('Format email salah -> 422', $s === 422 && isset($j['errors']['email']), "st
 cek('GET /api/login -> 405 (hanya POST)', $s === 405, "status $s");
 
 /* ------------------------------------------------------------------ */
+judul('REGISTER - Akun halaman utama dipakai oleh frontend');
+
+$emailBaru = 'register-' . time() . '@example.com';
+[$s, $j] = kirim('POST', "$base/api/register", [
+    'name' => 'Mahasiswa Baru', 'email' => $emailBaru, 'password' => 'password123',
+]);
+cek('Registrasi akun baru -> 201', $s === 201, "status $s");
+cek('Registrasi mengembalikan data user tanpa password', isset($j['user']['name'], $j['user']['email']) && !isset($j['user']['password']));
+
+[$s, $j] = kirim('POST', "$base/api/login", ['email' => $emailBaru, 'password' => 'password123']);
+cek('Akun hasil registrasi dapat login -> 200', $s === 200 && isset($j['access_token']), "status $s");
+
+[$s, $j] = kirim('POST', "$base/api/register", [
+    'name' => 'Duplikat', 'email' => $emailBaru, 'password' => 'password123',
+]);
+cek('Email duplikat ditolak -> 409', $s === 409 && isset($j['message']), "status $s");
+
+/* ------------------------------------------------------------------ */
 judul('TASK 02 - Protect Program API (JWT middleware)');
 
 $auth = ["Authorization: Bearer $token"];

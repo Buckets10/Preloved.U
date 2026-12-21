@@ -182,6 +182,12 @@ Mengamankan API dengan **JWT (JSON Web Token)**: pengguna login lewat `POST /api
 
 **Akun contoh (dibuat otomatis oleh migrasi):** `user@example.com` / `password`
 
+Registrasi dari halaman utama (`http://localhost:8000`) menyimpan akun ke tabel `users`.
+Akunnya juga dapat dipakai untuk login pada frontend barang (`http://localhost:3000`)
+karena kedua halaman memakai endpoint `POST /api/login` yang sama. Akun lama yang
+sebelumnya hanya tersimpan di `localStorage` dipindahkan ke database saat login
+pertama kali dengan password yang sama.
+
 ### 🔐 Task 01: Implement JWT Login
 
 `POST /api/login` ditangani `app/Http/Controllers/AuthController.php`:
@@ -347,7 +353,7 @@ php -S localhost:8000 router.php        # API
 php -S localhost:3000 -t frontend       # frontend
 ```
 
-Buka `http://localhost:3000`, masuk dengan akun contoh, lalu coba tambah, ubah, dan hapus barang. Cek tab **Network** di DevTools: response API membawa `Access-Control-Allow-Origin`, dan tab **Console** tidak menampilkan CORS error. Origin `localhost` dan `127.0.0.1` dianggap berbeda; buka lewat `localhost` (atau tambahkan origin lain di `config/cors.php`).
+Buka `http://localhost:3000` atau `http://127.0.0.1:3000`, masuk dengan akun contoh, lalu coba tambah, ubah, dan hapus barang. Kedua origin lokal sudah diizinkan di `config/cors.php`. Cek tab **Network** di DevTools: response API membawa `Access-Control-Allow-Origin`, dan tab **Console** tidak menampilkan CORS error. Untuk origin produksi, set `CORS_ALLOWED_ORIGINS`.
 
 | Tes | Perintah | Hasil |
 |---|---|---|

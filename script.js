@@ -43,6 +43,27 @@ const formDaftar   = document.getElementById('form-daftar');
 const formLogin    = document.getElementById('form-login');
 const formPost     = document.getElementById('form-post');
 
+class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function apiPost(path, body) {
+  const res = await fetch('/api/' + path, {
+    method: 'POST',
+    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const errors = data && data.errors ? Object.values(data.errors).flat() : [];
+    throw new ApiError(errors[0] || (data && data.message) || 'Permintaan gagal.', res.status);
+  }
+  return data;
+}
+
 function altFoto(item) {
   const kondisi = item.kondisi && item.kondisi !== '-' ? `, kondisi ${item.kondisi.toLowerCase()}` : '';
   return `Foto ${item.nama} bekas${kondisi}`;
@@ -236,7 +257,7 @@ navLogin.addEventListener('click', (e) => {
 document.getElementById('ke-daftar').addEventListener('click', () => { dialogLogin.close(); bukaDaftar(); });
 document.getElementById('ke-login').addEventListener('click', () => { dialogDaftar.close(); bukaLogin('Masuk untuk memposting barang.'); });
 
-formDaftar.addEventListener('submit', (e) => {
+formDaftar.addEventListener('submit', async (e) => {
   e.preventDefault();
   const tampilError = (pesan) => { document.getElementById('daftar-error').textContent = pesan; };
 
@@ -244,31 +265,51 @@ formDaftar.addEventListener('submit', (e) => {
   const email = document.getElementById('daftar-email').value.trim().toLowerCase();
   const pass  = document.getElementById('daftar-password').value;
 
-  if (daftarAkun.some((a) => a.email === email)) return tampilError('Email ini sudah terdaftar. Silakan login.');
   if (pass.length < 6) return tampilError('Password minimal 6 karakter.');
 
-  daftarAkun.push({ nama, email, password: pass });
-  simpanKe('mk_accounts', daftarAkun);
-
-  dialogDaftar.close();
-  bukaLogin('Akun berhasil dibuat! Silakan login.', email);
+  const tombol = e.submitter;
+  tombol.disabled = true;
+  try {
+    await apiPost('register', { name: nama, email, password: pass });
+    dialogDaftar.close();
+    bukaLogin('Akun berhasil dibuat! Silakan login.', email);
+  } catch (err) {
+    tampilError(err.message);
+  } finally {
+    tombol.disabled = false;
+  }
 });
 
-formLogin.addEventListener('submit', (e) => {
+formLogin.addEventListener('submit', async (e) => {
   e.preventDefault();
   const tampilError = (pesan) => { document.getElementById('login-error').textContent = pesan; };
 
   const email = document.getElementById('login-email').value.trim().toLowerCase();
   const pass  = document.getElementById('login-password').value;
-  const akun  = daftarAkun.find((a) => a.email === email);
+  const tombol = e.submitter;
+  tombol.disabled = true;
+  try {
+    let data;
+    try {
+      data = await apiPost('login', { email, password: pass });
+    } catch (err) {
+      const akunLama = daftarAkun.find((a) => a.email === email && a.password === pass);
+      if (err.status !== 401 || !akunLama) {
+        throw err;
+      }
+      await apiPost('register', { name: akunLama.nama, email, password: pass });
+      data = await apiPost('login', { email, password: pass });
+    }
 
-  if (!akun) return tampilError('Akun belum terdaftar. Silakan daftar dulu.');
-  if (akun.password !== pass) return tampilError('Password salah.');
-
-  userLogin = akun.nama;
-  simpanKe('mk_user', userLogin);
-  updateTombolLogin();
-  dialogLogin.close();
+    userLogin = data.user.name;
+    simpanKe('mk_user', userLogin);
+    updateTombolLogin();
+    dialogLogin.close();
+  } catch (err) {
+    tampilError(err.message);
+  } finally {
+    tombol.disabled = false;
+  }
 });
 
 navPost.addEventListener('click', (e) => {
