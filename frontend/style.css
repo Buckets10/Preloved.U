@@ -1,0 +1,149 @@
+/* Frontend Barang - Preloved.U. Memakai design token yang sama dengan style.css utama. */
+:root {
+  --navy: #1B2A4A;
+  --navy-dark: #14213A;
+  --amber: #E8A33D;
+  --bg: #F7F5F1;
+  --text: #2D2D2D;
+  --text-muted: #6B6B6B;
+  --white: #FFFFFF;
+  --border: #D8D4CC;
+  --green: #2E7D4F;
+  --green-bg: #E5F3EA;
+  --amber-bg: #FDF1DD;
+  --amber-text: #A6660B;
+  --red: #B3261E;
+  --red-bg: #FBE9E7;
+  --radius: 10px;
+  --shadow: 0 2px 8px rgba(27, 42, 74, 0.08);
+}
+
+[hidden] { display: none !important; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+h1, h2, h3 { font-family: 'Poppins', system-ui, sans-serif; color: var(--navy); }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; }
+img { max-width: 100%; display: block; }
+
+.muted { color: var(--text-muted); }
+.small { font-size: 0.85rem; }
+
+/* ----- top bar ----- */
+.topbar {
+  background: var(--navy);
+  color: var(--white);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.logo { font-family: 'Poppins', system-ui, sans-serif; font-weight: 700; font-size: 1.15rem; }
+.logo-tag {
+  font-family: 'Inter', system-ui, sans-serif; font-weight: 500; font-size: 0.75rem;
+  background: var(--amber); color: var(--navy-dark); padding: 2px 8px; border-radius: 999px; margin-left: 6px;
+}
+.topbar-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.session { display: flex; align-items: center; gap: 10px; }
+.session .muted { color: #C9D1E3; font-size: 0.85rem; }
+
+.chip { font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; font-weight: 500; }
+.chip-idle  { background: rgba(255,255,255,0.15); color: var(--white); }
+.chip-ok    { background: var(--green-bg); color: var(--green); }
+.chip-error { background: var(--red-bg); color: var(--red); }
+
+/* ----- layout ----- */
+main { max-width: 1000px; margin: 28px auto; padding: 0 24px; }
+.layout { display: grid; grid-template-columns: 320px 1fr; gap: 24px; align-items: start; }
+@media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+
+.card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; }
+.form-card { position: sticky; top: 16px; }
+@media (max-width: 800px) { .form-card { position: static; } }
+.form-card h2 { margin-bottom: 14px; }
+.login { max-width: 420px; margin: 40px auto; }
+.login h1 { margin-bottom: 4px; }
+.login .muted { margin-bottom: 16px; }
+
+/* ----- form ----- */
+.field { display: grid; gap: 4px; margin-bottom: 14px; }
+label { font-weight: 500; font-size: 0.9rem; }
+input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="tel"], input[type="search"], select, textarea {
+  width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius);
+  font: inherit; background: var(--white); color: var(--text);
+}
+input[type="file"] { font: inherit; font-size: 0.85rem; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, .btn:focus-visible {
+  outline: 2px solid var(--amber); outline-offset: 2px;
+}
+[aria-invalid="true"] { border-color: var(--red) !important; }
+.field-error { color: var(--red); font-size: 0.85rem; min-height: 0; }
+.field-error:empty { display: none; }
+.actions { display: flex; gap: 8px; }
+
+/* ----- buttons ----- */
+.btn {
+  display: inline-block; padding: 8px 16px; border-radius: var(--radius); font: inherit;
+  font-size: 0.9rem; font-weight: 500; border: 1px solid transparent; cursor: pointer;
+}
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-primary { background: var(--navy); color: var(--white); }
+.btn-primary:hover:not(:disabled) { background: var(--navy-dark); }
+.btn-ghost { background: transparent; color: var(--text-muted); border-color: var(--border); }
+.topbar .btn-ghost { color: var(--white); border-color: rgba(255,255,255,0.4); }
+.btn-edit { background: var(--amber-bg); color: var(--amber-text); }
+.btn-hapus { background: var(--red-bg); color: var(--red); }
+
+.alert { padding: 10px 14px; border-radius: var(--radius); margin-bottom: 14px; font-size: 0.9rem; }
+.alert-error { background: var(--red-bg); color: var(--red); }
+
+/* ----- list ----- */
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.list-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.filters { display: grid; grid-template-columns: 1fr 190px; gap: 10px; margin-bottom: 8px; }
+@media (max-width: 480px) { .filters { grid-template-columns: 1fr; } }
+#list-state { padding: 8px 0; }
+#list-state:empty { display: none; }
+.barang-grid { list-style: none; display: grid; gap: 14px; }
+.barang-card {
+  background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow);
+  display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 14px; align-items: start;
+}
+.barang-card--terjual { opacity: 0.75; }
+.barang-card--terjual .barang-thumb { filter: grayscale(1); }
+.barang-thumb {
+  width: 120px; height: 120px; border-radius: 8px; object-fit: cover; background: var(--amber-bg);
+  display: flex; align-items: center; justify-content: center; font-size: 2.4rem;
+}
+.barang-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.barang-body h3 { margin-bottom: 0; }
+.barang-harga { font-family: 'Poppins', system-ui, sans-serif; font-weight: 600; color: var(--navy); }
+.barang-badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.badge { font-size: 0.75rem; font-weight: 500; padding: 2px 9px; border-radius: 999px; background: #EEF0F5; color: var(--navy); }
+.badge-tersedia { background: var(--green-bg); color: var(--green); }
+.badge-nego { background: var(--amber-bg); color: var(--amber-text); }
+.badge-terjual { background: #E7E5E1; color: var(--text-muted); }
+.barang-meta { font-size: 0.85rem; color: var(--text-muted); }
+.barang-desc { margin: 6px 0 10px; white-space: pre-line; overflow-wrap: anywhere; }
+.barang-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-wa { background: var(--green-bg); color: var(--green); text-decoration: none; }
+@media (max-width: 560px) { .barang-card { grid-template-columns: 1fr; } .barang-thumb { width: 100%; height: 160px; } }
+
+/* ----- toast ----- */
+.toasts { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 50; max-width: min(360px, calc(100vw - 32px)); }
+.toast {
+  padding: 12px 16px; border-radius: var(--radius); box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+  font-size: 0.9rem; background: var(--white); border-left: 4px solid var(--navy);
+}
+.toast-success { border-left-color: var(--green); background: var(--green-bg); color: var(--green); }
+.toast-error   { border-left-color: var(--red);   background: var(--red-bg);   color: var(--red); }

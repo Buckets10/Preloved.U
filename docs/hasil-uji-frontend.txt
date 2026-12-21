@@ -1,0 +1,53 @@
+
+== Tampilan awal (belum login) ==
+  [PASS] Halaman login tampil, daftar barang belum tampil
+
+== JWT login ==
+  [PASS] Login kosong -> 422, error muncul di bawah field  -> Email wajib diisi.
+  [PASS] Password salah -> 401, pesan tampil  -> Email atau password salah.
+  [PASS] Login benar -> token JWT disimpan, halaman barang tampil
+  [PASS] Info sesi menampilkan email dari JWT  -> user@example.com · token berlaku s.d. 02.54
+
+== READ: GET /api/barang ==
+  [PASS] Barang dari API dirender sebagai kartu  -> 5 kartu: ['Buku Pemrograman Web', 'Kipas Angin Kecil', 'Mouse Wireless', 'Rak Buku Kayu', 'Meja Belajar Lipat']
+  [PASS] Harga diformat rupiah  -> Rp 50.000
+  [PASS] Foto barang (termasuk "buku 1.jpg" yang namanya berspasi) termuat
+  [PASS] Tombol WA mengarah ke wa.me  -> https://wa.me/6281234438020
+  [PASS] Chip status API = terhubung  -> API terhubung · localhost:8000
+
+== Cari & filter kategori ==
+  [PASS] Cari "mouse" -> 1 barang  -> ['Mouse Wireless']
+  [PASS] Filter Perabot Kos -> hanya perabot  -> ['Rak Buku Kayu', 'Meja Belajar Lipat']
+  [PASS] Reset filter -> semua kembali
+
+== CREATE: POST /api/barang ==
+  [PASS] POST data kosong -> 422, error per field tampil  -> Nomor WA wajib diisi.
+  [PASS] Harga negatif & WA salah format -> 422 dengan pesan jelas
+  [PASS] POST tanpa foto -> 201, kartu baru muncul dengan harga & status
+  [PASS] Nomor WA dinormalisasi server (0812... -> 62812...)  -> https://wa.me/6281234567890
+  [PASS] Form dikosongkan setelah sukses
+  [PASS] POST dengan foto (multipart) -> foto tampil
+  [PASS] Foto > 2 MB -> 422, pesan di bawah field foto  -> Ukuran Foto terlalu besar. Maksimal 2048 KB.
+
+== UPDATE: PUT /api/barang/{id} ==
+  [PASS] Tombol Edit mengisi form dari GET /api/barang/{id}
+  [PASS] PUT tanpa foto -> 200, nama, harga, status di daftar berubah
+  [PASS] Kartu berstatus Terjual diberi gaya terjual
+  [PASS] Update dengan foto -> foto muncul di kartu
+  [PASS] Setelah update, form kembali ke mode Tambah (judul & tombol konsisten)
+
+== DELETE: DELETE /api/barang/{id} ==
+  [PASS] Dialog konfirmasi muncul sebelum hapus  -> Hapus barang “Kalkulator Casio fx-991”? Tindakan ini tidak bisa dibatalkan.
+  [PASS] DELETE -> 200, kartu hilang dari daftar  -> 7 -> 5
+
+== Error handling: token ditolak (401) ==
+  [PASS] Token invalid -> 401 -> kembali ke halaman login + pesan  -> Token tidak valid atau tidak ada (Token invalid). Silakan masuk lagi.
+  [PASS] Logout menghapus token
+
+== Bukti CORS di browser (Chromium menegakkan CORS) ==
+  [PASS] Tidak ada CORS error di console
+  [PASS] Tidak ada request API yang gagal/diblokir
+  [PASS] Semua 24 response API membawa Access-Control-Allow-Origin: http://localhost:3000
+  [PASS] Method yang dipakai frontend  -> ['DELETE', 'GET', 'POST', 'PUT']
+
+Hasil: 33 lulus, 0 gagal

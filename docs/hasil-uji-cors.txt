@@ -1,0 +1,43 @@
+
+== Preflight (OPTIONS) dari origin frontend: http://localhost:3000 ==
+  [PASS] Preflight untuk GET /api/programs -> 204  -> status 204
+  [PASS]   Allow-Origin = http://localhost:3000  -> http://localhost:3000
+  [PASS]   Allow-Methods memuat GET  -> GET, POST, PUT, PATCH, DELETE, OPTIONS
+  [PASS] Preflight untuk POST /api/programs -> 204  -> status 204
+  [PASS]   Allow-Origin = http://localhost:3000  -> http://localhost:3000
+  [PASS]   Allow-Methods memuat POST  -> GET, POST, PUT, PATCH, DELETE, OPTIONS
+  [PASS] Preflight untuk PUT /api/programs -> 204  -> status 204
+  [PASS]   Allow-Origin = http://localhost:3000  -> http://localhost:3000
+  [PASS]   Allow-Methods memuat PUT  -> GET, POST, PUT, PATCH, DELETE, OPTIONS
+  [PASS] Preflight untuk DELETE /api/programs -> 204  -> status 204
+  [PASS]   Allow-Origin = http://localhost:3000  -> http://localhost:3000
+  [PASS]   Allow-Methods memuat DELETE  -> GET, POST, PUT, PATCH, DELETE, OPTIONS
+  [PASS] Preflight PUT /api/programs/{id} -> 204  -> status 204
+  [PASS] Allow-Headers memuat Authorization (untuk JWT)  -> Content-Type, Authorization, Accept, X-Requested-With
+  [PASS] Allow-Headers memuat Content-Type (body JSON)
+  [PASS] Max-Age tersedia (hasil preflight di-cache browser)  -> 600
+  [PASS] Vary: Origin ada
+  [PASS] Preflight tidak butuh token (tidak kena 401 JWT)
+  [PASS] Preflight POST /api/login -> 204  -> status 204
+
+== Origin yang tidak terdaftar ditolak ==
+  [PASS] Preflight dari origin asing -> 403  -> status 403
+  [PASS]   tanpa header Allow-Origin
+  [PASS] Request dari origin asing tidak diberi Allow-Origin (browser akan memblokir)  -> status 401
+
+== Request asli membawa header CORS ==
+  [PASS] POST /api/login dari origin frontend -> 200 + Allow-Origin  -> status 200
+  [PASS] GET tanpa token -> 401 TETAP membawa Allow-Origin (frontend bisa membaca 401, bukan "CORS error")  -> status 401
+  [PASS] GET /api/programs + token -> 200 + data + Allow-Origin  -> status 200, 2 program
+  [PASS] Vary: Origin pada response asli
+  [PASS] POST /api/programs -> 201 + Allow-Origin  -> status 201, id 4
+  [PASS] PUT /api/programs/{id} -> 200 + Allow-Origin  -> status 200
+  [PASS] POST data tidak valid -> 422 + Allow-Origin  -> status 422
+  [PASS] GET id tidak ada -> 404 + Allow-Origin  -> status 404
+  [PASS] DELETE /api/programs/{id} -> 200 + Allow-Origin  -> status 200
+
+== Bukan request lintas origin ==
+  [PASS] Tanpa header Origin (Postman/curl) -> berjalan normal, tanpa header CORS  -> status 200
+  [PASS] Halaman web /programs (bukan /api) tidak diberi header CORS  -> status 200
+
+Hasil: 33 lulus, 0 gagal
