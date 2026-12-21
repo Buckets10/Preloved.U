@@ -353,6 +353,7 @@ Buka `http://localhost:3000`, masuk dengan akun contoh, lalu coba tambah, ubah, 
 |---|---|---|
 | CORS (preflight + header) | `php tests/cors_test.php` | `docs/hasil-uji-cors.txt` |
 | API barang (CRUD, JWT, validasi) | `php tests/barang_api_test.php` | `docs/hasil-uji-barang-api.txt` |
+| SEO & frontend (metadata, canonical, sitemap, WebP) | `php tests/seo_test.php` | Output terminal |
 | Frontend di browser (opsional, Playwright) | `python tests/e2e_frontend.py` | `docs/hasil-uji-frontend.txt`, screenshot di `docs/bukti-frontend/` |
 
 Perbaikan kecil: `router.php` kini men-decode URL sehingga foto berspasi seperti `img/buku 1.jpg` ikut tampil saat memakai `php -S`, dan menolak path yang mengandung `..`.
@@ -488,6 +489,7 @@ Preloved.U/
 | 11 | Sprint 08: JWT Authentication (login, proteksi API, pengujian) | Selesai |
 | 12 | Sprint 09: File Upload gambar Program (migration, form, validasi, tampil) | Selesai |
 | 13 | Sprint 10: Integrasi frontend barang (CORS, Fetch API, CRUD, JWT) | Selesai |
+| 14 | Sprint 12: Optimasi SEO & frontend (Week 14) | Selesai |
 
 ## 📄 Mata Kuliah
 
