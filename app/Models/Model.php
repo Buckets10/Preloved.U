@@ -60,6 +60,72 @@ abstract class Model implements \JsonSerializable
         return array_map(fn ($b) => new static($b), $baris);
     }
 
+    /* ---------------- READ (lanjutan) ---------------- */
+
+    /**
+     * Ambil data dengan filter sederhana + pencarian + paginasi.
+     *
+     * @param array  $filters    peta kolom => nilai (kecocokan persis; nilai null diabaikan)
+     * @param string $search     kata kunci pencarian (LIKE) yang diuji di $searchCols
+     * @param array  $searchCols kolom yang ikut dicari
+     * @param int    $page       halaman mulai dari 1
+     * @param int    $perPage    jumlah baris per halaman
+     * @param string $orderBy    klausa ORDER BY
+     * @return array{data: static[], total: int, page: int, per_page: int, total_pages: int}
+     */
+    public static function paginate(
+        array $filters = [],
+        string $search = '',
+        array $searchCols = [],
+        int $page = 1,
+        int $perPage = 10,
+        string $orderBy = 'id DESC',
+    ): array {
+        $where  = [];
+        $params = [];
+
+        foreach ($filters as $kolom => $nilai) {
+            if ($nilai === null || $nilai === '') {
+                continue;
+            }
+            $where[] = "$kolom = ?";
+            $params[] = $nilai;
+        }
+
+        $search = trim($search);
+        if ($search !== '' && $searchCols) {
+            $like = [];
+            foreach ($searchCols as $kolom) {
+                $like[] = "$kolom LIKE ?";
+                $params[] = '%' . $search . '%';
+            }
+            $where[] = '(' . implode(' OR ', $like) . ')';
+        }
+
+        $sqlWhere = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+        $pdo = Connection::get();
+
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM ' . static::$table . $sqlWhere);
+        $stmt->execute($params);
+        $total = (int) $stmt->fetchColumn();
+
+        $perPage = max(1, min(50, $perPage));
+        $page    = max(1, $page);
+        $offset  = ($page - 1) * $perPage;
+
+        $stmt = $pdo->prepare('SELECT * FROM ' . static::$table . $sqlWhere . ' ORDER BY ' . $orderBy . ' LIMIT ? OFFSET ?');
+        $stmt->execute([...$params, $perPage, $offset]);
+        $data = array_map(fn ($b) => new static($b), $stmt->fetchAll());
+
+        return [
+            'data'        => $data,
+            'total'       => $total,
+            'page'        => $page,
+            'per_page'    => $perPage,
+            'total_pages' => (int) max(1, ceil($total / $perPage)),
+        ];
+    }
+
     public static function find($id): ?static
     {
         $stmt = Connection::get()->prepare('SELECT * FROM ' . static::$table . ' WHERE id = ? LIMIT 1');

@@ -41,9 +41,40 @@ class BarangApiController
     ];
 
     // READ -------------------------------------------------------------------
-    public function index()
+    /**
+     * Daftar barang dengan paginasi + filter.
+     * Query string (semua opsional):
+     *   ?page=1&per_page=10&q=kata+kunci&kategori=buku&status=tersedia
+     * Respons: { data: [...], meta: { page, per_page, total, total_pages } }
+     */
+    public function index(Request $request)
     {
-        return response()->json(['data' => Barang::all()]);
+        $kategori = $request->input('kategori');
+        $status   = $request->input('status');
+        if (!in_array($kategori, self::KATEGORI, true)) {
+            $kategori = null;
+        }
+        if (!in_array($status, self::STATUS, true)) {
+            $status = null;
+        }
+
+        $hasil = Barang::paginate(
+            filters: ['kategori' => $kategori, 'status' => $status],
+            search: (string) $request->input('q', ''),
+            searchCols: ['nama', 'merk', 'deskripsi'],
+            page: (int) $request->input('page', 1),
+            perPage: (int) $request->input('per_page', 10),
+        );
+
+        return response()->json([
+            'data' => $hasil['data'],
+            'meta' => [
+                'page'        => $hasil['page'],
+                'per_page'    => $hasil['per_page'],
+                'total'       => $hasil['total'],
+                'total_pages' => $hasil['total_pages'],
+            ],
+        ]);
     }
 
     public function show($id)
