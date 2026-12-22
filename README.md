@@ -8,7 +8,8 @@
 [![SQLite](https://img.shields.io/badge/SQLite-Auto-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 [![JWT](https://img.shields.io/badge/Auth-JWT-000000?logo=jsonwebtokens&logoColor=white)](https://jwt.io/)
 [![Status](https://img.shields.io/badge/Status-Selesai-22c55e)](https://github.com/Buckets10/Preloved.U)
-[![Sprint](https://img.shields.io/badge/Sprint-01_to_12-2563eb)](https://github.com/Buckets10/Preloved.U)
+[![Sprint](https://img.shields.io/badge/Sprint-01_to_13-2563eb)](https://github.com/Buckets10/Preloved.U)
+[![CI](https://github.com/Buckets10/Preloved.U/actions/workflows/ci.yml/badge.svg)](https://github.com/Buckets10/Preloved.U/actions/workflows/ci.yml)
 
 **Temukan, jual, dan hubungi penjual barang bekas mahasiswa dengan lebih mudah.**
 
@@ -278,6 +279,7 @@ Preloved.U/
 | 10 | ✅ Selesai | Frontend barang, CORS, CRUD & JWT |
 | 11 | ✅ Selesai | SEO & technical SEO |
 | 12 / Week 14 | ✅ Selesai | Optimasi SEO & frontend |
+| 13 | ✅ Selesai | Paginasi & filter API, rate limit login, CI |
 
 ---
 
