@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+
+      - name: Lint semua file PHP
+        run: |
+          ERR=0
+          while IFS= read -r -d '' f; do
+            php -l "$f" || ERR=1
+          done < <(find . -name '*.php' -not -path './.git/*' -print0)
+          exit $ERR
+
+      - name: Uji API (JWT, barang, paginasi, CORS)
+        run: |
+          php -S localhost:8000 router.php >/dev/null 2>&1 &
+          sleep 2
+          php tests/barang_api_test.php http://localhost:8000
+          php tests/cors_test.php http://localhost:8000
+          php tests/jwt_api_test.php http://localhost:8000
+          php tests/upload_test.php http://localhost:8000
+
+      - name: Uji SEO & rate limit
+        run: |
+          php -S localhost:8000 router.php >/dev/null 2>&1 &
+          sleep 2
+          php tests/seo_test.php http://localhost:8000
+          php tests/ratelimit_test.php http://localhost:8000
