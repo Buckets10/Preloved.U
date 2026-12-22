@@ -21,8 +21,10 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BarangApiController;
 use App\Http\Controllers\ProgramController;
 
-Route::post('login', [AuthController::class, 'login']);
-Route::post('register', [AuthController::class, 'register']);
+Route::middleware('rate.limit')->group(function () {
+    Route::post('login', [AuthController::class, 'login']);
+    Route::post('register', [AuthController::class, 'register']);
+});
 
 Route::middleware('auth.jwt')->group(function () {
     Route::apiResource('programs', ProgramController::class);

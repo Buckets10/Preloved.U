@@ -22,6 +22,7 @@ class Route
     /** Nama pendek middleware -> class (seperti alias di Laravel). */
     private static array $aliasMiddleware = [
         'auth.jwt' => \App\Http\Middleware\JwtMiddleware::class,
+        'rate.limit' => \App\Http\Middleware\RateLimitMiddleware::class,
     ];
 
     /**
