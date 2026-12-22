@@ -29,14 +29,14 @@ jobs:
         run: |
           php -S localhost:8000 router.php >/dev/null 2>&1 &
           sleep 2
-          php tests/barang_api_test.php http://localhost:8000
-          php tests/cors_test.php http://localhost:8000
-          php tests/jwt_api_test.php http://localhost:8000
-          php tests/upload_test.php http://localhost:8000
+          rm -rf storage/ratelimit && php tests/barang_api_test.php http://localhost:8000
+          rm -rf storage/ratelimit && php tests/cors_test.php http://localhost:8000
+          rm -rf storage/ratelimit && php tests/jwt_api_test.php http://localhost:8000
+          rm -rf storage/ratelimit && php tests/upload_test.php http://localhost:8000
 
       - name: Uji SEO & rate limit
         run: |
           php -S localhost:8000 router.php >/dev/null 2>&1 &
           sleep 2
-          php tests/seo_test.php http://localhost:8000
-          php tests/ratelimit_test.php http://localhost:8000
+          rm -rf storage/ratelimit && php tests/seo_test.php http://localhost:8000
+          rm -rf storage/ratelimit && php tests/ratelimit_test.php http://localhost:8000
