@@ -99,5 +99,34 @@ cek('DELETE ulang -> 404', $s === 404, "status $s");
 [$s, $b] = kirim('GET', "$base/api/barang", null, $auth);
 cek('Jumlah barang kembali seperti semula', count($b['data'] ?? []) === $awal);
 
+echo "\n== PAGINASI & FILTER ==\n";
+[$s, $b] = kirim('GET', "$base/api/barang?page=1&per_page=2", null, $auth);
+$meta = $b['meta'] ?? [];
+cek('GET /api/barang?page=&per_page= -> 200 + meta paginasi', $s === 200 && isset($meta['page'], $meta['per_page'], $meta['total'], $meta['total_pages']), 'meta ' . json_encode($meta));
+cek('per_page=2 dihormati', count($b['data'] ?? []) <= 2 && ($meta['per_page'] ?? 0) === 2);
+[$s, $b] = kirim('GET', "$base/api/barang?kategori=buku", null, $auth);
+$semuaBuku = array_every($b['data'] ?? [], fn ($x) => ($x['kategori'] ?? '') === 'buku');
+cek('filter kategori=buku hanya buku', $s === 200 && $semuaBuku, 'status ' . $s . ', ' . count($b['data'] ?? []) . ' buku');
+[$s, $b] = kirim('GET', "$base/api/barang?kategori=ngasal", null, $auth);
+cek('kategori tidak valid diabaikan (tetap 200)', $s === 200 && is_array($b['data'] ?? null), "status $s");
+[$s, $b] = kirim('POST', "$base/api/barang", ['nama' => 'Kunci Paginasi 123'] + $valid, $auth);
+$idCari = $b['data']['id'] ?? 0;
+[$s, $b] = kirim('GET', "$base/api/barang?q=Kunci+Paginasi", null, $auth);
+cek('pencarian q= di kolom nama', $s === 200 && count($b['data'] ?? []) >= 1, 'ditemukan ' . count($b['data'] ?? []));
+[$s] = kirim('DELETE', "$base/api/barang/$idCari", null, $auth);
+cek('barang uji pencarian dibersihkan', $s === 200, "status $s");
+[$s] = kirim('GET', "$base/api/barang?per_page=100", null, $auth);
+cek('per_page di-cap maksimum (100 -> tetap 200)', $s === 200, "status $s");
+
+function array_every(array $items, callable $fn): bool
+{
+    foreach ($items as $item) {
+        if (!$fn($item)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 echo "\nHasil: $lulus lulus, $gagal gagal\n";
 exit($gagal === 0 ? 0 : 1);
