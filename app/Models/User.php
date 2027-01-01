@@ -11,7 +11,11 @@ class User extends Model
 {
     protected static string $table = 'users';
 
+<<<<<<< HEAD
     protected static array $fillable = ['name', 'email', 'password', 'role'];
+=======
+    protected static array $fillable = ['name', 'email', 'password'];
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 
     public static function findByEmail(string $email): ?static
     {

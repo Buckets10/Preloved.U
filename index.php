@@ -1,6 +1,10 @@
 <?php
 // index.php = pintu masuk (front controller).
+<<<<<<< HEAD
 // 1) Request ke /api/... dan halaman toko (/keranjang, /penjual, dst.) diarahkan oleh Route ke controller-nya.
+=======
+// 1) Request ke /programs dan /api/programs diarahkan oleh Route ke ProgramController.
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 // 2) "/" (halaman utama marketplace) dilayani BarangController; "/kategori/{kode}" lewat KategoriController;
 //    "/robots.txt" dan "/sitemap.xml" lewat SeoController (lihat routes/web.php).
 // 3) URL lain yang tidak dikenal dijawab 404 (bukan menampilkan beranda) supaya tidak ada konten duplikat.

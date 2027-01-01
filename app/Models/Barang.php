@@ -13,7 +13,11 @@ class Barang extends Model
     protected static string $table = 'barang';
 
     protected static array $fillable = [
+<<<<<<< HEAD
         'nama', 'harga', 'kategori', 'status', 'wa', 'merk', 'ukuran', 'kondisi', 'deskripsi', 'foto', 'user_id', 'stok',
+=======
+        'nama', 'harga', 'kategori', 'status', 'wa', 'merk', 'ukuran', 'kondisi', 'deskripsi', 'foto',
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
     ];
 
     /** URL publik foto (relatif terhadap folder project), atau null bila belum ada foto. */

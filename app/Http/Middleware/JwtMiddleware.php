@@ -7,7 +7,11 @@ use App\Support\Jwt;
 use App\Support\JwtException;
 
 /**
+<<<<<<< HEAD
  * JwtMiddleware - melindungi endpoint API (header Authorization: Bearer <token>)
+=======
+ * JwtMiddleware - Task 02: Protect Program API
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
  *
  * REQUEST -> JWT MIDDLEWARE -> VALID?  YA -> lanjut ke Controller
  *                                      TIDAK -> 401 Unauthorized

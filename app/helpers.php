@@ -30,7 +30,11 @@ function url(string $path = ''): string
     return base_url($path);
 }
 
+<<<<<<< HEAD
 /** URL publik file di storage, mis. storage_url('barang/ab12.jpg') => /Preloved.U/storage/barang/ab12.jpg */
+=======
+/** URL publik file di storage, mis. storage_url('programs/ab12.jpg') => /Preloved.U/storage/programs/ab12.jpg */
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 function storage_url(string $path): string
 {
     return \App\Support\Storage::url($path);
@@ -74,6 +78,26 @@ function redirect(string $path): Response
     return (new Response())->redirect(preg_match('#^https?://#', $path) ? $path : url($path));
 }
 
+<<<<<<< HEAD
+=======
+/** Render resources/views/<nama>.php (titik = sub-folder) di dalam layout. */
+function view(string $nama, array $data = []): Response
+{
+    $render = function (string $file, array $vars): string {
+        extract($vars, EXTR_SKIP);
+        ob_start();
+        require $file;
+        return ob_get_clean();
+    };
+
+    $file = base_path('resources/views/' . str_replace('.', '/', $nama) . '.php');
+    $isi  = $render($file, $data);
+    $html = $render(base_path('resources/views/layouts/app.php'), $data + ['isi' => $isi]);
+
+    return (new Response())->html($html);
+}
+
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 /* ---------- flash session: pesan sukses, error validasi, input lama ---------- */
 
 function flash(string $kunci, $nilai = null)
@@ -217,7 +241,11 @@ function seo_head(array $seo): string
     if ($canonical !== '') {
         $h[] = '<link rel="canonical" href="' . e($canonical) . '">';
     }
+<<<<<<< HEAD
     $h[] = '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%231B2A4A%22/%3E%3Cg fill=%22none%22 stroke=%22white%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M7 9h10l-.8 9H7.8L7 9z%22/%3E%3Cpath d=%22M9.5 9V8a2.5 2.5 0 0 1 5 0v1%22/%3E%3C/g%3E%3C/svg%3E">';
+=======
+    $h[] = '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Ctext y=\'.9em\' font-size=\'90\'%3E🛍️%3C/text%3E%3C/svg%3E">';
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 
     // Open Graph + Twitter Card (pratinjau saat link dibagikan)
     $h[] = '<meta property="og:site_name" content="' . e($nama) . '">';

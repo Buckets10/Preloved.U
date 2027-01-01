@@ -1,5 +1,6 @@
 /* Frontend Barang - Preloved.U. Memakai design token yang sama dengan style.css utama. */
 :root {
+<<<<<<< HEAD
   /* Palet Navy Blue Modern Premium (salinan dari tema.css; aplikasi ini disajikan terpisah di port 3000) */
   --navy: #0B1F3A;          /* Primary Navy */
   --navy-dark: #071629;     /* Deep Navy */
@@ -21,6 +22,24 @@
   --red-bg: #FBE9E7;
   --radius: 12px;
   --shadow: 0 1px 2px rgba(11, 31, 58, 0.06), 0 4px 12px rgba(11, 31, 58, 0.08);
+=======
+  --navy: #1B2A4A;
+  --navy-dark: #14213A;
+  --amber: #E8A33D;
+  --bg: #F7F5F1;
+  --text: #2D2D2D;
+  --text-muted: #6B6B6B;
+  --white: #FFFFFF;
+  --border: #D8D4CC;
+  --green: #2E7D4F;
+  --green-bg: #E5F3EA;
+  --amber-bg: #FDF1DD;
+  --amber-text: #A6660B;
+  --red: #B3261E;
+  --red-bg: #FBE9E7;
+  --radius: 10px;
+  --shadow: 0 2px 8px rgba(27, 42, 74, 0.08);
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 }
 
 [hidden] { display: none !important; }
@@ -33,7 +52,11 @@ body {
   line-height: 1.5;
   min-height: 100vh;
 }
+<<<<<<< HEAD
 h1, h2, h3 { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; color: var(--navy); }
+=======
+h1, h2, h3 { font-family: 'Poppins', system-ui, sans-serif; color: var(--navy); }
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 h1 { font-size: 1.5rem; }
 h2 { font-size: 1.15rem; }
 h3 { font-size: 1rem; }
@@ -44,8 +67,12 @@ img { max-width: 100%; display: block; }
 
 /* ----- top bar ----- */
 .topbar {
+<<<<<<< HEAD
   background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 55%, var(--navy-mid) 100%);
   box-shadow: 0 10px 30px rgba(7, 22, 41, 0.25);
+=======
+  background: var(--navy);
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
   color: var(--white);
   padding: 12px 24px;
   display: flex;
@@ -54,10 +81,17 @@ img { max-width: 100%; display: block; }
   gap: 12px;
   flex-wrap: wrap;
 }
+<<<<<<< HEAD
 .logo { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; font-weight: 700; font-size: 1.15rem; }
 .logo-tag {
   font-family: 'Inter', system-ui, sans-serif; font-weight: 600; font-size: 0.75rem;
   background: var(--cyan); color: var(--navy-dark); padding: 2px 8px; border-radius: 999px; margin-left: 6px;
+=======
+.logo { font-family: 'Poppins', system-ui, sans-serif; font-weight: 700; font-size: 1.15rem; }
+.logo-tag {
+  font-family: 'Inter', system-ui, sans-serif; font-weight: 500; font-size: 0.75rem;
+  background: var(--amber); color: var(--navy-dark); padding: 2px 8px; border-radius: 999px; margin-left: 6px;
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 }
 .topbar-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .session { display: flex; align-items: center; gap: 10px; }
@@ -103,8 +137,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, .btn:focus-vi
   font-size: 0.9rem; font-weight: 500; border: 1px solid transparent; cursor: pointer;
 }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+<<<<<<< HEAD
 .btn-primary { background: var(--accent); color: var(--white); box-shadow: 0 1px 2px rgba(11, 31, 58, 0.14); transition: background-color .2s, box-shadow .2s, transform .12s; }
 .btn-primary:hover:not(:disabled) { background: var(--accent-dark); box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3); transform: translateY(-1px); }
+=======
+.btn-primary { background: var(--navy); color: var(--white); }
+.btn-primary:hover:not(:disabled) { background: var(--navy-dark); }
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 .btn-ghost { background: transparent; color: var(--text-muted); border-color: var(--border); }
 .topbar .btn-ghost { color: var(--white); border-color: rgba(255,255,255,0.4); }
 .btn-edit { background: var(--amber-bg); color: var(--amber-text); }
@@ -133,7 +172,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, .btn:focus-vi
 }
 .barang-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .barang-body h3 { margin-bottom: 0; }
+<<<<<<< HEAD
 .barang-harga { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; font-weight: 600; color: var(--navy); }
+=======
+.barang-harga { font-family: 'Poppins', system-ui, sans-serif; font-weight: 600; color: var(--navy); }
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 .barang-badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
 .badge { font-size: 0.75rem; font-weight: 500; padding: 2px 9px; border-radius: 999px; background: #EEF0F5; color: var(--navy); }
 .badge-tersedia { background: var(--green-bg); color: var(--green); }

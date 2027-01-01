@@ -15,6 +15,7 @@ function formatRupiah(float $angka): string
 }
 
 /**
+<<<<<<< HEAD
  * URL rapi halaman daftar barang. Contoh:
  *   urlHalaman('semua')                               => /
  *   urlHalaman('buku', ['urut' => 'termurah'])        => /kategori/buku?urut=termurah
@@ -22,6 +23,12 @@ function formatRupiah(float $angka): string
  * Parameter kosong atau bernilai bawaan (urut=relevan, hal=1) tidak ditulis.
  */
 function urlHalaman(string $kategori, array $p = []): string
+=======
+ * URL rapi untuk filter: "/" , "/kategori/buku", "/kategori/buku?q=meja".
+ * (Dulu: index.php?kategori=buku&q=meja.) Memakai path root-relatif supaya aman di halaman bersarang.
+ */
+function urlFilter(string $kategori, string $q): string
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 {
     $path = ($kategori !== 'semua') ? 'kategori/' . rawurlencode($kategori) : '';
     $href = function_exists('base_url') ? base_url($path) : '/' . $path;
@@ -29,6 +36,7 @@ function urlHalaman(string $kategori, array $p = []): string
         $href = rtrim($href, '/') . '/';
     }
 
+<<<<<<< HEAD
     $qs = [];
     foreach (['q', 'min', 'max'] as $k) {
         if (isset($p[$k]) && $p[$k] !== '' && $p[$k] !== null) {
@@ -86,16 +94,24 @@ function dataBarangJs(array $barang): string
     }, $barang);
 
     return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
+=======
+    return $href . ($q !== '' ? '?' . http_build_query(['q' => $q]) : '');
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 }
 
 function pesanKosong(string $kategori, string $q): string
 {
     if ($kategori === 'favorit' && $q === '') {
+<<<<<<< HEAD
         return 'Belum ada barang favorit. Klik ikon hati pada barang untuk menyimpannya.';
+=======
+        return 'Belum ada barang favorit. Klik ♡ pada barang untuk menyimpannya.';
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
     }
 
     return 'Barang tidak ditemukan. Coba kata kunci atau kategori lain.';
 }
+<<<<<<< HEAD
 
 /** Ikon SVG inline (gaya garis, ikut warna teks). Dekoratif: aria-hidden. */
 function ikon(string $nama, int $ukuran = 20): string
@@ -143,3 +159,5 @@ function ikonKategori(string $kode, int $ukuran = 20): string
 {
     return ikon(['buku' => 'book', 'elektronik' => 'plug', 'perabot' => 'chair'][$kode] ?? 'bag', $ukuran);
 }
+=======
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb

@@ -33,9 +33,12 @@ class Barang implements JsonSerializable {
     private string $kondisi;
     private string $deskripsi;
     private string $foto;
+<<<<<<< HEAD
     private int $stok;
     private int $penjualId;
     private string $penjualNama;
+=======
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 
     public function __construct(array $data = []) {
         $this->id        = (int) ($data['id'] ?? 0);
@@ -49,9 +52,12 @@ class Barang implements JsonSerializable {
         $this->kondisi   = (string) ($data['kondisi'] ?? '-');
         $this->deskripsi = (string) ($data['deskripsi'] ?? '');
         $this->foto      = (string) ($data['foto'] ?? '');
+<<<<<<< HEAD
         $this->stok      = max(0, (int) ($data['stok'] ?? 1));   // barang preloved: umumnya 1 unit; 0 = habis
         $this->penjualId   = (int) ($data['penjual_id'] ?? 0);
         $this->penjualNama = (string) ($data['penjual_nama'] ?? '');
+=======
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
     }
 
     public function getId(): int          { return $this->id; }
@@ -66,6 +72,7 @@ class Barang implements JsonSerializable {
     public function getDeskripsi(): string { return $this->deskripsi; }
     public function getFoto(): string     { return $this->foto; }
 
+<<<<<<< HEAD
     public function getStok(): int        { return $this->stok; }
     public function getPenjualId(): int   { return $this->penjualId; }
     public function getPenjualNama(): string { return $this->penjualNama; }
@@ -76,6 +83,8 @@ class Barang implements JsonSerializable {
         return $slug !== '' ? $slug : 'barang';
     }
 
+=======
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
     public function hasFoto(): bool {
         return trim($this->foto) !== '';
     }
@@ -123,12 +132,15 @@ class Barang implements JsonSerializable {
     }
 
     public static function semua(): ?array {
+<<<<<<< HEAD
         // Sumber utama: database (barang milik penjual terdaftar). barang.json hanya cadangan bila database tidak tersedia.
         $dariDb = self::dariDatabase();
         if ($dariDb !== null) {
             return $dariDb;
         }
 
+=======
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
         if (!is_readable(self::FILE)) {
             return null;
         }
@@ -148,6 +160,7 @@ class Barang implements JsonSerializable {
         return $daftar;
     }
 
+<<<<<<< HEAD
     /** Barang dari tabel `barang` (lihat database/migrations). null bila database tidak bisa dibuka. */
     private static function dariDatabase(): ?array {
         if (!class_exists(\App\Database\Connection::class)) {
@@ -172,6 +185,8 @@ class Barang implements JsonSerializable {
         return $daftar;
     }
 
+=======
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
     public static function saring(array $daftar, string $q, string $kategori): array {
         $hasil = [];
         foreach ($daftar as $item) {
@@ -182,6 +197,7 @@ class Barang implements JsonSerializable {
         return $hasil;
     }
 
+<<<<<<< HEAD
     /** Satu barang berdasarkan id, atau null. */
     public static function cari(int $id): ?Barang {
         foreach (self::semua() ?? [] as $item) {
@@ -247,6 +263,8 @@ class Barang implements JsonSerializable {
         return $daftar;
     }
 
+=======
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
     public function toArray(): array {
         return [
             'id'        => $this->id,
@@ -260,8 +278,11 @@ class Barang implements JsonSerializable {
             'kondisi'   => $this->kondisi,
             'deskripsi' => $this->deskripsi,
             'foto'      => $this->foto,
+<<<<<<< HEAD
             'stok'      => $this->stok,
             'penjual_id' => $this->penjualId,
+=======
+>>>>>>> a19b7838964bc33365c5c722263634ec465434bb
         ];
     }
 
