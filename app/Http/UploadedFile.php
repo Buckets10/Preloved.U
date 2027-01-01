@@ -91,13 +91,8 @@ class UploadedFile
     }
 
     /**
-<<<<<<< HEAD
      * Simpan ke storage publik, seperti $request->file('foto')->store('barang', 'public') di Laravel.
      * @return string path relatif, mis. "barang/3f9a....jpg" (inilah yang disimpan di database)
-=======
-     * Simpan ke storage publik, seperti $request->file('image')->store('programs', 'public') di Laravel.
-     * @return string path relatif, mis. "programs/3f9a....jpg" (inilah yang disimpan di database)
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
      */
     public function store(string $folder): string
     {

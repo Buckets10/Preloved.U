@@ -17,11 +17,7 @@ spl_autoload_register(function (string $class): void {
 });
 
 require_once __DIR__ . '/../functions.php';      // e(), formatRupiah() (helper View yang sudah ada)
-<<<<<<< HEAD
 require_once __DIR__ . '/helpers.php';           // base_url(), redirect(), response(), dll.
-=======
-require_once __DIR__ . '/helpers.php';           // base_url(), view(), redirect(), response(), dll.
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 require_once __DIR__ . '/Support/Route.php';     // class Route (global, seperti facade Route di Laravel)
 
 if (session_status() === PHP_SESSION_NONE && PHP_SAPI !== 'cli') {

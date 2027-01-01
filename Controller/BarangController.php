@@ -4,14 +4,10 @@
  * CONTROLLER (MVC): terima request -> minta data ke Model -> kirim ke View.
  * REQUEST -> CONTROLLER -> MODEL -> CONTROLLER -> VIEW
  *
-<<<<<<< HEAD
  * Halaman:
  *   index($kategori)   "/" dan "/kategori/{kode}": daftar barang + filter, urutan, pagination
  *   detail($id,$slug)  "/barang/{id}-{slug}": detail barang
  *   keranjang()        "/keranjang": keranjang belanja (isinya disimpan di browser)
-=======
- * URL: "/" (semua barang) dan "/kategori/{kode}" (lewat KategoriController, yang memanggil index($kode)).
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
  * URL lama "index.php?kategori=buku" dialihkan permanen (301) ke "/kategori/buku".
  */
 
@@ -19,23 +15,11 @@ require_once __DIR__ . '/../functions.php';
 require_once __DIR__ . '/../Model/Barang.php';
 
 class BarangController {
-<<<<<<< HEAD
     public const PER_HALAMAN = 12;
 
     /* ===================== DAFTAR BARANG ===================== */
 
     public function index(?string $kategoriUrl = null): void {
-=======
-    public function index(?string $kategoriUrl = null): void {
-        $q = $this->ambilGet('q');
-
-        if ($kategoriUrl === null) {
-            $this->alihkanKeUrlRapi($q);
-        }
-
-        $kategoriAktif = $this->kategoriValid($kategoriUrl ?? 'semua');
-
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
         $barang = Barang::semua();
         $galat  = '';
 
@@ -44,7 +28,6 @@ class BarangController {
             $barang = [];
         }
 
-<<<<<<< HEAD
         $kondisiList = Barang::daftarKondisi($barang);
         $f           = $this->bacaFilter($kondisiList);
 
@@ -196,25 +179,6 @@ class BarangController {
 
     /* ===================== UTILITAS ===================== */
 
-=======
-        $hasil = Barang::saring($barang, $q, $kategoriAktif);
-
-        $this->render('barang-page', [
-            'namaSitus'     => 'Preloved.U',
-            'tahun'         => date('Y'),
-            'q'             => $q,
-            'kategoriAktif' => $kategoriAktif,
-            'modeFavorit'   => ($kategoriAktif === 'favorit'),
-            'barang'        => $barang,
-            'galat'         => $galat,
-            'hasil'         => $hasil,
-            'jumlah'        => count($hasil),
-            'h1'            => $this->judulH1($kategoriAktif, $q),
-            'seo'           => $this->dataSeo($kategoriAktif, $q, $hasil),
-        ]);
-    }
-
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
     private function render(string $view, array $data): void {
         extract($data);
         require __DIR__ . '/../View/' . $view . '.php';
@@ -229,7 +193,6 @@ class BarangController {
         return array_key_exists($kode, Barang::KATEGORI) ? $kode : 'semua';
     }
 
-<<<<<<< HEAD
     /** Membaca dan membersihkan semua parameter filter dari URL. */
     private function bacaFilter(array $kondisiValid): array {
         $angka = function (string $kunci): ?int {
@@ -266,10 +229,6 @@ class BarangController {
 
     /** /index.php -> /  dan  ?kategori=buku -> /kategori/buku  (satu konten = satu URL). */
     private function alihkanKeUrlRapi(array $f): void {
-=======
-    /** /index.php -> /  dan  ?kategori=buku -> /kategori/buku  (satu konten = satu URL). */
-    private function alihkanKeUrlRapi(string $q): void {
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
         $uri           = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
         $langsungIndex = substr($uri, -10) === '/index.php';
 
@@ -277,16 +236,11 @@ class BarangController {
             return;
         }
 
-<<<<<<< HEAD
         $tujuan = urlHalaman($this->kategoriValid($this->ambilGet('kategori', 'semua')), $f);
-=======
-        $tujuan = urlFilter($this->kategoriValid($this->ambilGet('kategori', 'semua')), $q);
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
         (new \App\Http\Response())->redirect($tujuan, 301)->send();
         exit;
     }
 
-<<<<<<< HEAD
     /** Label filter yang sedang aktif, masing-masing dengan tautan untuk menghapusnya. */
     private function chipFilter(string $kategori, array $f): array {
         $dasar = ['urut' => $f['urut']];
@@ -312,8 +266,6 @@ class BarangController {
         return $chip;
     }
 
-=======
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
     private function judulH1(string $kategoriAktif, string $q): string {
         if ($q !== '') {
             return 'Hasil pencarian: ' . potong_teks($q, 60);
@@ -321,15 +273,10 @@ class BarangController {
         return (string) config('seo.halaman.' . $kategoriAktif . '.h1', 'Barang Tersedia');
     }
 
-<<<<<<< HEAD
     /* ===================== SEO ===================== */
 
     /** Title, meta description, canonical, robots, Open Graph, dan JSON-LD untuk halaman daftar. */
     private function dataSeo(string $kategoriAktif, array $f, array $hasil, int $total, int $hal, bool $adaFilter): array {
-=======
-    /** Title, meta description, canonical, robots, Open Graph, dan JSON-LD untuk halaman ini. */
-    private function dataSeo(string $kategoriAktif, string $q, array $hasil): array {
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
         $nama      = (string) config('seo.nama', 'Preloved.U');
         $halaman   = config('seo.halaman.' . $kategoriAktif) ?: config('seo.halaman.semua');
         $kanonik   = ($kategoriAktif === 'semua') ? site_url('/') : site_url('kategori/' . $kategoriAktif);
@@ -338,7 +285,6 @@ class BarangController {
         $judul     = $halaman['judul'];
         $deskripsi = $halaman['deskripsi'];
 
-<<<<<<< HEAD
         if ($f['q'] !== '') {
             // Hasil pencarian: judul unik per kata kunci, tidak diindeks, canonical ke halaman kategorinya.
             $kata      = potong_teks($f['q'], 60);
@@ -350,16 +296,6 @@ class BarangController {
         } elseif ($hal > 1) {
             $judul   = preg_replace('/ — ' . preg_quote($nama, '/') . '$/u', ' (Hal. ' . $hal . ') — ' . $nama, $judul);
             $kanonik .= '?hal=' . $hal;
-=======
-        if ($q !== '') {
-            // Hasil pencarian: judul unik per kata kunci, tidak diindeks, canonical ke halaman kategorinya.
-            $kata      = potong_teks($q, 60);
-            $judul     = 'Hasil pencarian "' . $kata . '" — ' . $nama;
-            $deskripsi = 'Hasil pencarian "' . $kata . '" di ' . $nama . ': ' . count($hasil) . ' barang bekas mahasiswa ditemukan.';
-            $indeks    = false;
-        } elseif ($kategoriAktif === 'favorit') {
-            $indeks = false;   // isinya dibentuk di browser (localStorage), tidak ada konten untuk diindeks
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
         }
 
         $gambar = (string) config('seo.og_image', '');
@@ -403,30 +339,7 @@ class BarangController {
 
         $elemen = [];
         foreach ($hasil as $urutan => $item) {
-<<<<<<< HEAD
             $elemen[] = ['@type' => 'ListItem', 'position' => $urutan + 1, 'item' => $this->produkLd($item, false)];
-=======
-            $produk = [
-                '@type'       => 'Product',
-                'name'        => $item->getNama(),
-                'description' => $item->getDeskripsi(),
-                'category'    => $item->getLabelKategori(),
-                'offers'      => [
-                    '@type'         => 'Offer',
-                    'priceCurrency' => 'IDR',
-                    'price'         => (int) round($item->getHarga()),
-                    'itemCondition' => 'https://schema.org/UsedCondition',
-                    'availability'  => $item->isTerjual() ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
-                ],
-            ];
-            if (!in_array($item->getMerk(), ['', '-', 'Tanpa merk'], true)) {
-                $produk['brand'] = ['@type' => 'Brand', 'name' => $item->getMerk()];
-            }
-            if ($item->hasFoto()) {
-                $produk['image'] = aset_absolut($item->getFoto());
-            }
-            $elemen[] = ['@type' => 'ListItem', 'position' => $urutan + 1, 'item' => $produk];
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
         }
 
         if ($elemen) {
@@ -440,7 +353,6 @@ class BarangController {
 
         return $data;
     }
-<<<<<<< HEAD
 
     /** Objek schema.org/Product satu barang. */
     private function produkLd(Barang $item, bool $konteks): array {
@@ -499,6 +411,4 @@ class BarangController {
             ],
         ];
     }
-=======
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 }

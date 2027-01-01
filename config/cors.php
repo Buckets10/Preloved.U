@@ -20,15 +20,8 @@ return [
     'allowed_methods' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
 
     // Hanya origin di daftar ini yang boleh membaca response API. Cocok persis (skema + host + port).
-<<<<<<< HEAD
     'allowed_origins' => $origins ?: [
         'http://localhost:3000',
-=======
-    // localhost dan 127.0.0.1 diperlakukan sebagai origin berbeda oleh browser.
-    'allowed_origins' => $origins ?: [
-        'http://localhost:3000',
-        'http://127.0.0.1:3000',
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
     ],
 
     // Header yang boleh dikirim frontend. Authorization dibutuhkan untuk JWT (Bearer token).

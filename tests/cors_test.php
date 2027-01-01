@@ -60,15 +60,12 @@ function judul(string $t): void
 }
 
 $acao = 'access-control-allow-origin';
-<<<<<<< HEAD
 // Barang contoh untuk uji CRUD (endpoint /api/barang khusus penjual, akun contoh user@example.com).
 $contoh = [
     'nama' => 'Uji Barang', 'merk' => 'Tanpa merk', 'ukuran' => '30 cm', 'kondisi' => 'Bagus',
     'harga' => 10000, 'kategori' => 'buku', 'status' => 'tersedia', 'wa' => '628123456789', 'deskripsi' => 'Dibuat oleh tes otomatis.',
 ];
 
-=======
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 $minta = fn (string $metode, string $hdr = 'authorization,content-type') => [
     'Origin: ' . $GLOBALS['origin'],
     'Access-Control-Request-Method: ' . $metode,
@@ -77,7 +74,6 @@ $minta = fn (string $metode, string $hdr = 'authorization,content-type') => [
 
 judul('Preflight (OPTIONS) dari origin frontend: ' . $origin);
 foreach (['GET', 'POST', 'PUT', 'DELETE'] as $metode) {
-<<<<<<< HEAD
     [$s, , $h] = kirim('OPTIONS', "$base/api/barang", null, $minta($metode));
     cek("Preflight untuk $metode /api/barang -> 204", $s === 204, "status $s");
     cek("  Allow-Origin = $origin", ($h[$acao] ?? '') === $origin, $h[$acao] ?? '(tidak ada)');
@@ -85,15 +81,6 @@ foreach (['GET', 'POST', 'PUT', 'DELETE'] as $metode) {
 }
 [$s, , $h] = kirim('OPTIONS', "$base/api/barang/1", null, $minta('PUT'));
 cek('Preflight PUT /api/barang/{id} -> 204', $s === 204, "status $s");
-=======
-    [$s, , $h] = kirim('OPTIONS', "$base/api/programs", null, $minta($metode));
-    cek("Preflight untuk $metode /api/programs -> 204", $s === 204, "status $s");
-    cek("  Allow-Origin = $origin", ($h[$acao] ?? '') === $origin, $h[$acao] ?? '(tidak ada)');
-    cek("  Allow-Methods memuat $metode", stripos($h['access-control-allow-methods'] ?? '', $metode) !== false, $h['access-control-allow-methods'] ?? '');
-}
-[$s, , $h] = kirim('OPTIONS', "$base/api/programs/1", null, $minta('PUT'));
-cek('Preflight PUT /api/programs/{id} -> 204', $s === 204, "status $s");
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 cek('Allow-Headers memuat Authorization (untuk JWT)', stripos($h['access-control-allow-headers'] ?? '', 'authorization') !== false, $h['access-control-allow-headers'] ?? '');
 cek('Allow-Headers memuat Content-Type (body JSON)', stripos($h['access-control-allow-headers'] ?? '', 'content-type') !== false);
 cek('Max-Age tersedia (hasil preflight di-cache browser)', ($h['access-control-max-age'] ?? '') !== '', $h['access-control-max-age'] ?? '');
@@ -103,17 +90,10 @@ cek('Preflight tidak butuh token (tidak kena 401 JWT)', $s !== 401);
 cek('Preflight POST /api/login -> 204', $s === 204 && ($h[$acao] ?? '') === $origin, "status $s");
 
 judul('Origin yang tidak terdaftar ditolak');
-<<<<<<< HEAD
 [$s, $b, $h] = kirim('OPTIONS', "$base/api/barang", null, ['Origin: ' . $asing, 'Access-Control-Request-Method: GET']);
 cek('Preflight dari origin asing -> 403', $s === 403, "status $s");
 cek('  tanpa header Allow-Origin', !isset($h[$acao]));
 [$s, , $h] = kirim('GET', "$base/api/barang", null, ['Origin: ' . $asing]);
-=======
-[$s, $b, $h] = kirim('OPTIONS', "$base/api/programs", null, ['Origin: ' . $asing, 'Access-Control-Request-Method: GET']);
-cek('Preflight dari origin asing -> 403', $s === 403, "status $s");
-cek('  tanpa header Allow-Origin', !isset($h[$acao]));
-[$s, , $h] = kirim('GET', "$base/api/programs", null, ['Origin: ' . $asing]);
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 cek('Request dari origin asing tidak diberi Allow-Origin (browser akan memblokir)', !isset($h[$acao]), "status $s");
 
 judul('Request asli membawa header CORS');
@@ -122,7 +102,6 @@ cek('POST /api/login dari origin frontend -> 200 + Allow-Origin', $s === 200 && 
 $token = $b['access_token'] ?? '';
 $auth = ['Origin: ' . $origin, 'Authorization: Bearer ' . $token];
 
-<<<<<<< HEAD
 [$s, , $h] = kirim('GET', "$base/api/barang", null, ['Origin: ' . $origin]);
 cek('GET tanpa token -> 401 TETAP membawa Allow-Origin (frontend bisa membaca 401, bukan "CORS error")', $s === 401 && ($h[$acao] ?? '') === $origin, "status $s");
 
@@ -151,36 +130,6 @@ judul('Bukan request lintas origin');
 cek('Tanpa header Origin (Postman/curl) -> berjalan normal, tanpa header CORS', $s === 200 && !isset($h[$acao]), "status $s");
 [$s, , $h] = kirim('GET', "$base/keranjang", null, ['Origin: ' . $origin]);
 cek('Halaman web /keranjang (bukan /api) tidak diberi header CORS', !isset($h[$acao]), "status $s");
-=======
-[$s, , $h] = kirim('GET', "$base/api/programs", null, ['Origin: ' . $origin]);
-cek('GET tanpa token -> 401 TETAP membawa Allow-Origin (frontend bisa membaca 401, bukan "CORS error")', $s === 401 && ($h[$acao] ?? '') === $origin, "status $s");
-
-[$s, $b, $h] = kirim('GET', "$base/api/programs", null, $auth);
-cek('GET /api/programs + token -> 200 + data + Allow-Origin', $s === 200 && is_array($b['data'] ?? null) && ($h[$acao] ?? '') === $origin, "status $s, " . count($b['data'] ?? []) . ' program');
-cek('Vary: Origin pada response asli', stripos($h['vary'] ?? '', 'origin') !== false);
-
-[$s, $b, $h] = kirim('POST', "$base/api/programs", ['nama' => 'Uji CORS', 'deskripsi' => 'dibuat tes CORS'], $auth);
-$id = $b['data']['id'] ?? 0;
-cek('POST /api/programs -> 201 + Allow-Origin', $s === 201 && ($h[$acao] ?? '') === $origin, "status $s, id $id");
-
-[$s, , $h] = kirim('PUT', "$base/api/programs/$id", ['nama' => 'Uji CORS (edit)', 'deskripsi' => 'diubah'], $auth);
-cek('PUT /api/programs/{id} -> 200 + Allow-Origin', $s === 200 && ($h[$acao] ?? '') === $origin, "status $s");
-
-[$s, , $h] = kirim('POST', "$base/api/programs", ['nama' => ''], $auth);
-cek('POST data tidak valid -> 422 + Allow-Origin', $s === 422 && ($h[$acao] ?? '') === $origin, "status $s");
-
-[$s, , $h] = kirim('GET', "$base/api/programs/99999999", null, $auth);
-cek('GET id tidak ada -> 404 + Allow-Origin', $s === 404 && ($h[$acao] ?? '') === $origin, "status $s");
-
-[$s, , $h] = kirim('DELETE', "$base/api/programs/$id", null, $auth);
-cek('DELETE /api/programs/{id} -> 200 + Allow-Origin', $s === 200 && ($h[$acao] ?? '') === $origin, "status $s");
-
-judul('Bukan request lintas origin');
-[$s, , $h] = kirim('GET', "$base/api/programs", null, ['Authorization: Bearer ' . $token]);
-cek('Tanpa header Origin (Postman/curl) -> berjalan normal, tanpa header CORS', $s === 200 && !isset($h[$acao]), "status $s");
-[$s, , $h] = kirim('GET', "$base/programs", null, ['Origin: ' . $origin]);
-cek('Halaman web /programs (bukan /api) tidak diberi header CORS', !isset($h[$acao]), "status $s");
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
 
 echo "\nHasil: $lulus lulus, $gagal gagal\n";
 exit($gagal === 0 ? 0 : 1);

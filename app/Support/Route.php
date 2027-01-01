@@ -22,12 +22,8 @@ class Route
     /** Nama pendek middleware -> class (seperti alias di Laravel). */
     private static array $aliasMiddleware = [
         'auth.jwt' => \App\Http\Middleware\JwtMiddleware::class,
-<<<<<<< HEAD
         'peran.penjual' => \App\Http\Middleware\PenjualMiddleware::class,
         'peran.pembeli' => \App\Http\Middleware\PembeliMiddleware::class,
-=======
-        'rate.limit' => \App\Http\Middleware\RateLimitMiddleware::class,
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
     ];
 
     /**
@@ -58,11 +54,7 @@ class Route
     public static function delete(string $uri, $action): void { self::add(['DELETE'], $uri, $action); }
 
     /**
-<<<<<<< HEAD
      * Route::resource('contoh', ContohController::class)
-=======
-     * Route::resource('programs', ProgramController::class)
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
      * index, create, store, show, edit, update, destroy (halaman web).
      */
     public static function resource(string $nama, string $controller, array $opsi = []): void
@@ -72,11 +64,7 @@ class Route
     }
 
     /**
-<<<<<<< HEAD
      * Route::apiResource('barang', BarangApiController::class)
-=======
-     * Route::apiResource('programs', ProgramController::class)
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
      * index, store, show, update (PUT/PATCH), destroy (tanpa create & edit karena tidak ada form).
      */
     public static function apiResource(string $nama, string $controller, array $opsi = []): void
@@ -160,11 +148,7 @@ class Route
             'destroy' => [['DELETE'],      "$nama/{id}"],
         ];
 
-<<<<<<< HEAD
         // Urutan $semua dipertahankan supaya /contoh/create dicek sebelum /contoh/{id}.
-=======
-        // Urutan $semua dipertahankan supaya /programs/create dicek sebelum /programs/{id}.
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
         foreach ($semua as $aksi) {
             if (in_array($aksi, $aktif, true)) {
                 self::add($peta[$aksi][0], $peta[$aksi][1], [$controller, $aksi]);
@@ -242,11 +226,7 @@ class Route
         // Halaman web: kembali ke form, tampilkan error di bawah field, dan isi ulang input lama.
         flash('errors', $e->errors());
         flash('old', $request->all());
-<<<<<<< HEAD
         $asal = $_SERVER['HTTP_REFERER'] ?? url('');
-=======
-        $asal = $_SERVER['HTTP_REFERER'] ?? url('programs');
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
         return (new Response())->redirect($asal);
     }
 

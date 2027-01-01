@@ -64,11 +64,7 @@ class Storage
         }
     }
 
-<<<<<<< HEAD
     /** URL publik (relatif terhadap folder project), mis. "/Preloved.U/storage/barang/ab12.jpg". */
-=======
-    /** URL publik (relatif terhadap folder project), mis. "/Preloved.U/storage/programs/ab12.jpg". */
->>>>>>> a19b7838964bc33365c5c722263634ec465434bb
     public static function url(string $path): string
     {
         return url('storage/' . ltrim($path, '/'));
