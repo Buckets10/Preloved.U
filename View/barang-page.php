@@ -187,10 +187,10 @@ if ($beranda) {
         </details>
       </aside>
 
-      <section class="mk-hasil" aria-labelledby="judul-hasil">
+      <section class="mk-hasil" aria-label="Daftar barang">
         <div class="mk-bar">
           <div>
-            <h1 id="judul-hasil"><?= e($h1) ?></h1>
+            <h1><?= e($h1) ?></h1>
             <p id="hasil-info" class="mk-bar__info" data-total="<?= (int) $jumlah ?>"><?= $modeFavorit ? '' : 'Menampilkan ' . $jumlah . ' barang' ?></p>
           </div>
           <form method="get" action="<?= e($aksiFilter) ?>" class="mk-urut" id="form-urut">
