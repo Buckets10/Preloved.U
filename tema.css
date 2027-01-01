@@ -1,0 +1,67 @@
+/* ==========================================================================
+   tema.css : SATU sumber palet, tipografi, bayangan, dan gradien Preloved.U (Navy Blue Modern Premium).
+   Dimuat SETELAH style.css dan SEBELUM market.css / penjual.css di semua halaman.
+   Ubah warna di sini saja; token lama style.css dipetakan ke palet baru (bagian "Pemetaan token lama").
+   ========================================================================== */
+:root {
+  /* Palet utama */
+  --navy-800: #0B1F3A;   /* Primary Navy: identitas visual */
+  --navy-900: #071629;   /* Deep Navy: navbar, footer, sidebar */
+  --navy-700: #163A63;   /* Secondary Blue */
+  --blue-600: #2563EB;   /* Accent Blue: CTA, tautan aktif, elemen penting */
+  --blue-100: #DBEAFE;   /* Light Blue */
+  --cyan-400: #38BDF8;   /* Cyan Accent: dekoratif, dipakai secukupnya (di atas latar gelap) */
+  --bg-soft: #F3F6FB;    /* Soft Background */
+  --putih: #FFFFFF;
+  --teks: #172B4D;       /* Main Text */
+  --teks-redup: #64748B; /* Secondary Text */
+
+  /* Turunan (tetap satu keluarga biru) */
+  --blue-700: #1D4ED8;   /* hover CTA dan teks aksen di atas Light Blue (kontras 5,6:1) */
+  --garis: #DCE4F0;
+  --garis-kuat: #C3D1E6;
+
+  /* Gradien */
+  --grad-navy: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 48%, var(--navy-700) 100%);
+  --grad-aksen: linear-gradient(135deg, var(--blue-600) 0%, var(--cyan-400) 100%);
+
+  /* Bayangan lembut berwarna navy */
+  --bayang-1: 0 1px 2px rgba(11, 31, 58, 0.06), 0 1px 3px rgba(11, 31, 58, 0.08);
+  --bayang-2: 0 4px 12px rgba(11, 31, 58, 0.08), 0 2px 4px rgba(11, 31, 58, 0.05);
+  --bayang-3: 0 16px 36px rgba(11, 31, 58, 0.16), 0 4px 10px rgba(11, 31, 58, 0.06);
+
+  /* Tipografi */
+  --font-isi: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-judul: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+
+  /* Radius: 4 label / 8 kontrol / 12 kartu dan panel / 999 pil */
+  --r-label: 4px;
+  --r-kontrol: 8px;
+  --r-kartu: 12px;
+
+  /* Pemetaan token lama (style.css, dialog) ke palet baru */
+  --navy: var(--navy-800);
+  --navy-dark: var(--navy-900);
+  --bg: var(--bg-soft);
+  --white: var(--putih);
+  --text: var(--teks);
+  --text-muted: var(--teks-redup);
+  --border: var(--garis);
+  --radius: var(--r-kartu);
+  --shadow: var(--bayang-1);
+  --green: var(--blue-700);       /* status "tersedia": biru, bukan hijau */
+  --green-bg: var(--blue-100);
+  --amber: var(--cyan-400);
+  --amber-bg: var(--blue-100);    /* status "nego" */
+  --amber-text: var(--navy-700);
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-isi); color: var(--text); background-color: var(--bg); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, h3, h4 { font-family: var(--font-judul); letter-spacing: -0.02em; }
+
+::selection { background: var(--blue-100); color: var(--navy-800); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

@@ -1,0 +1,41 @@
+
+== TASK 01 - Implement JWT Login (POST /api/login) ==
+  [PASS] Email benar + password benar -> 200  -> status 200
+  [PASS] Response punya access_token & token_type "bearer"
+  [PASS] JWT berhasil diperoleh (3 bagian, diawali eyJ)  -> eyJ0eXAiOiJKV1QiLCJhbGci...
+  [PASS] Password salah -> 401, tanpa token  -> status 401
+  [PASS] User tidak ditemukan -> 401, tanpa token  -> status 401
+  [PASS] Input kosong -> 422 + error email & password  -> status 422
+  [PASS] Format email salah -> 422  -> status 422
+  [PASS] GET /api/login -> 405 (hanya POST)  -> status 405
+
+== TASK 02 - Protect Program API (JWT middleware) ==
+  [PASS] GET /api/programs tanpa token -> 401  -> status 401
+  [PASS] POST /api/programs tanpa token -> 401  -> status 401
+  [PASS] GET /api/programs/1 tanpa token -> 401  -> status 401
+  [PASS] PUT /api/programs/1 tanpa token -> 401  -> status 401
+  [PASS] DELETE /api/programs/1 tanpa token -> 401  -> status 401
+  [PASS] Token invalid -> 401 "Token invalid"  -> status 401
+  [PASS] Skema Authorization bukan Bearer -> 401  -> status 401
+  [PASS] Signature diubah -> 401 "Token invalid"  -> status 401
+  [PASS] Token ditandatangani secret lain -> 401  -> status 401
+  [PASS] Token alg "none" -> 401  -> status 401
+  [PASS] Token kedaluwarsa -> 401 "Token expired"  -> status 401
+  [PASS] Token valid -> 200 + data array  -> status 200
+  [PASS] POST dengan token valid -> 201  -> status 201
+  [PASS] GET /api/programs/3 dengan token valid -> 200  -> status 200
+  [PASS] PUT /api/programs/3 dengan token valid -> 200  -> status 200
+  [PASS] Validasi tetap jalan dengan token valid -> 422  -> status 422
+  [PASS] DELETE /api/programs/3 dengan token valid -> 200  -> status 200
+  [PASS] Token valid + id tidak ada -> 404  -> status 404
+  [PASS] Endpoint /api tidak terdaftar -> 404 JSON  -> status 404
+
+== TASK 03 - Test JWT Authentication (alur Postman 01-05) ==
+  [PASS] 01 LOGIN -> 200 OK + JWT  -> status 200
+  [PASS] 02 COPY TOKEN -> access_token tersimpan
+  [PASS] 03 GET /api/programs + Bearer token -> 200 SUCCESS  -> status 200
+  [PASS] 04 REMOVE TOKEN -> 401 {"message":"Unauthorized"}  -> status 401
+  [PASS] 05 INVALID TOKEN -> 401 {"message":"Token invalid"}  -> status 401
+  [PASS] Respons 401 menyertakan header WWW-Authenticate: Bearer
+
+Hasil: 33 lulus, 0 gagal

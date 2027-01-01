@@ -1,0 +1,55 @@
+# Apache (XAMPP/Laragon): arahkan URL yang bukan file/folder asli ke index.php
+# (untuk /kategori/buku, /robots.txt, /sitemap.xml, /programs, /api/programs, dst.)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # HTTPS: di server publik, semua request http:// dialihkan permanen (301) ke https://.
+  # localhost / 127.0.0.1 dilewati supaya pengembangan lokal tetap jalan. Di balik proxy/CDN, header
+  # X-Forwarded-Proto dipakai sebagai penanda.
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?$ [NC]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.php [L,QSA]
+
+  # Teruskan header Authorization/Content-Type ke PHP
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>
+
+# Folder kode & database tidak boleh dibuka lewat browser
+<IfModule mod_rewrite.c>
+  RewriteRule ^(app|config|database|routes|resources|tests|tools|Model|Controller|storage/app)/ - [F,L]
+</IfModule>
+<FilesMatch "\.(sqlite|md)$">
+  Require all denied
+</FilesMatch>
+
+# Domain publik untuk canonical/sitemap (alternatif: set variabel lingkungan APP_URL di server).
+# SetEnv APP_URL "https://preloved.example.com"
+
+# Performa: kompres teks dan simpan aset statis di cache browser.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png  "access plus 1 year"
+  ExpiresByType image/gif  "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  # CSS/JS dimuat dengan ?v=<waktu-ubah> (lihat aset_versi()), jadi aman disimpan lama.
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType text/javascript "access plus 1 month"
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  # Aktifkan HSTS HANYA setelah HTTPS berjalan baik di domain Anda (efeknya menempel di browser):
+  # Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+</IfModule>
