@@ -10,6 +10,10 @@ use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\StorageController;
 use App\Http\Controllers\TokoController;
+use App\Http\Controllers\ProgramController;
+
+// CRUD halaman Program (mencakup form upload gambar).
+Route::resource('programs', ProgramController::class);
 
 // URL publik file upload: GET /storage/barang/<nama-file>.jpg  (file asli di storage/app/public/)
 Route::get('storage/{folder}/{file}', [StorageController::class, 'show']);

@@ -74,6 +74,29 @@ function redirect(string $path): Response
     return (new Response())->redirect(preg_match('#^https?://#', $path) ? $path : url($path));
 }
 
+/**
+ * Render view dari resources/views dan bungkus dengan layout aplikasi.
+ * Variabel pada $data diekstrak ke scope view, sama seperti pola template sederhana.
+ */
+function view(string $nama, array $data = []): string
+{
+    $nama = str_replace('.', '/', trim($nama, '/'));
+    $lokasi = base_path("resources/views/$nama.php");
+    if (!is_file($lokasi)) {
+        throw new RuntimeException("View tidak ditemukan: $nama");
+    }
+
+    extract($data, EXTR_SKIP);
+    ob_start();
+    require $lokasi;
+    $isi = ob_get_clean();
+
+    $layout = base_path('resources/views/layouts/app.php');
+    ob_start();
+    require $layout;
+    return ob_get_clean();
+}
+
 /* ---------- flash session: pesan sukses, error validasi, input lama ---------- */
 
 function flash(string $kunci, $nilai = null)

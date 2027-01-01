@@ -23,6 +23,7 @@ use App\Http\Controllers\PenjualController;
 use App\Http\Controllers\PesanController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\UlasanController;
+use App\Http\Controllers\ProgramController;
 
 Route::post('register', [AuthController::class, 'register']);
 Route::post('login', [AuthController::class, 'login']);
@@ -30,6 +31,7 @@ Route::get('penjual/{id}/ulasan', [UlasanController::class, 'ringkasan']);
 
 Route::middleware('auth.jwt')->group(function () {
     Route::get('me', [AuthController::class, 'me']);
+    Route::apiResource('programs', ProgramController::class);
 
 
     // Direct message (pembeli dan penjual)
