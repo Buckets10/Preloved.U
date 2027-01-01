@@ -24,9 +24,12 @@ use App\Http\Controllers\PesanController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\UlasanController;
 use App\Http\Controllers\ProgramController;
+use App\Http\Middleware\RateLimitMiddleware;
 
-Route::post('register', [AuthController::class, 'register']);
-Route::post('login', [AuthController::class, 'login']);
+Route::middleware(RateLimitMiddleware::class)->group(function () {
+    Route::post('register', [AuthController::class, 'register']);
+    Route::post('login', [AuthController::class, 'login']);
+});
 Route::get('penjual/{id}/ulasan', [UlasanController::class, 'ringkasan']);
 
 Route::middleware('auth.jwt')->group(function () {
